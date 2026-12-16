@@ -305,8 +305,21 @@ in line with the well-documented strength of tree ensembles on tabular data (Gri
 
 ### 5.8 RQ5 — transfer from the multi-table corpus
 
-Corpus (`runs/data/corpus_open_dt/meta.json`): 23 tables after de-duplication and capping Forex at 3 (from 105),
-plus 400k PaySim rows; 87.3M tokens; 4 tables with customer keys ordered by time; IEEE-CIS excluded.
+Corpus (`runs/data/corpus_open_dt/meta.json`): of V1's 105 harvested tables, 75 Forex tables beyond the cap and 8
+duplicate schemas were removed, leaving **22 harvested tables + PaySim (400k rows) = 23 tables**, 983,571 rows,
+87.3M tokens; 4 tables with customer keys ordered by time; IEEE-CIS excluded. (V1 itself trained on only 200 rows per
+table, 21,000 rows in total, for ≈244 epochs.)
+
+Table 5a. What the 23 corpus tables actually contain.
+
+| Kind | Tables | Rows | Tokens | Share of tokens / of sampled windows (α=0.5) |
+|---|---|---|---|---|
+| Transaction-level (PaySim, Sparkov-style card fraud, 2 Nigerian banking, TSB fraud, ULB card ×2 anonymised `V1…V28`) | 7 (4 with customer keys) | 700,000 | 55.0M | 63% / 50% (keyed: 28%) |
+| Customer-level credit / loan / bank-marketing (one row per applicant; Taiwan default appears 3× under different column names) | 10 | 160,807 | 19.2M | 22% |
+| Not transactions (2 Forex price series, a physics table mislabelled `give_me_some_credit`, telecom churn mislabelled `heloc`, insurance, an aggregate-indicator table) | 6 | 122,764 | 13.1M | 15% |
+
+Six tables have anonymous column names (`V1…`, `x1…`, `A1…`), which give the open grammar's shared field words nothing
+to share. "105 tables" therefore amounted to ~7 transaction tables, of which 4 have customer sequences.
 `corpus_open_dt` = 27.9M params (vocab 5,059), 8,000 steps. All three IEEE models below share the corpus
 tokenizer, so they differ only in initialisation / in-domain budget.
 

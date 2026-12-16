@@ -309,7 +309,14 @@ Say it calmly and early: “While scaling up V1 I re-derived every number and fo
 <p><code>D1</code> is “days since the card/account was first seen”, so <i>day − D1</i> is the account’s start date — constant for one real account. This trick is well known from the IEEE-CIS Kaggle competition. It splits <code>uid1</code> groups that actually mix many real accounts.</p>
 
 <h2>4.5 Multi-table pretraining corpus (for the transfer experiment)</h2>
-<p>From V1’s 105 harvested tables: duplicates removed by column signature, Forex capped at 3 tables, ID-like text columns dropped, PaySim (400k sampled rows) added; tables with a customer key are ordered by customer and time. Result: <b>23 tables + PaySim, 87.3M tokens</b>. IEEE-CIS is <b>never</b> in the corpus (thesis rule 3). Tables are sampled with temperature α = 0.5 (p ∝ tokens<sup>0.5</sup>) so that big tables do not dominate.</p>
+<p>From V1’s 105 harvested tables: duplicates removed by column signature, Forex capped at 3 tables, ID-like text columns dropped, PaySim (400k sampled rows) added; tables with a customer key are ordered by customer and time. Result: <b>22 harvested tables + PaySim = 23 tables, 983,571 rows, 87.3M tokens</b> (V1 had used only 200 rows per table, 21,000 rows in total). IEEE-CIS is <b>never</b> in the corpus (thesis rule 3). Tables are sampled with temperature α = 0.5 (p ∝ tokens<sup>0.5</sup>) so that big tables do not dominate.</p>
+<table>
+<tr><th>What the 23 tables really are</th><th class="num">Tables</th><th class="num">Rows</th><th class="num">Share of tokens</th></tr>
+<tr><td>Transaction-level (PaySim, Sparkov-style card fraud, 2 Nigerian banking, TSB fraud, ULB card ×2 with anonymous <code>V1…V28</code>)</td><td class="num">7 (4 with customer keys)</td><td class="num">700,000</td><td class="num">63%</td></tr>
+<tr><td>One row per customer: credit / loan / bank marketing (Taiwan default appears 3× under different names)</td><td class="num">10</td><td class="num">160,807</td><td class="num">22%</td></tr>
+<tr><td>Not transactions: 2 Forex series, a physics table mislabelled “give_me_some_credit”, telecom churn mislabelled “heloc”, insurance, aggregate indicators</td><td class="num">6</td><td class="num">122,764</td><td class="num">15%</td></tr>
+</table>
+<p>So “105 tables” were really about 7 transaction tables, and only 4 of them have customer sequences. Six tables have meaningless column names (<code>V1</code>, <code>x1</code>, <code>A1</code>), so shared field words cannot help on them. This explains much of why zero-shot transfer did not work yet (Section 8.8).</p>
 </section>
 
 <!-- ============================ CH 5 ============================ -->
@@ -668,6 +675,7 @@ XGBoost hist on CPU (32 threads), learning rate 0.05, max depth 8, subsample 0.8
 <div class="q"><div class="qq">Isn’t 0.467 just missingness again?</div><div class="aa">Partly — the random model already reaches 0.386 from missingness. Pretraining adds +0.08 AP on top, and the mean embeddings go from 0.164 to 0.408, so the trained model learns much more than missingness.</div></div>
 <div class="q"><div class="qq">Why does lower LM loss after corpus pretraining not give better embeddings?</div><div class="aa">The LM objective rewards predicting values well; fraud needs the summary to separate fraud from normal. These are related but not the same. This decoupling is a finding: transfer should be measured with fine-tuning and data-efficiency curves, not only frozen features.</div></div>
 <div class="q"><div class="qq">Why does zero-shot fail?</div><div class="aa">The corpus is 23 mostly cross-sectional tables, not customer transaction streams, and the model has never seen IEEE’s field names in that order. Shared words alone cannot bridge different vocabularies. A real transaction corpus and semantic name embeddings are planned.</div></div>
+<div class="q"><div class="qq">V1 had 105 tables. Why does the Stage-2 corpus have only 23?</div><div class="aa">78 of the 105 were Forex price series that are copies of one schema for different currency pairs, so I kept 3 (2 survived de-duplication) and dropped 75 so they would not dominate. 8 more were the same table under another name. The other 22 were kept with up to 50,000 rows each, plus 400k PaySim rows: about 984k rows instead of V1’s 21,000. Only about 7 tables are real transaction tables, and only 4 have customer sequences. The next step is a corpus of real transaction tables, not just more tables.</div></div>
 <div class="q"><div class="qq">How significant are your differences?</div><div class="aa">XGBoost-seed s.d. is 0.002–0.005 AP, but pretraining-seed variance is 0.01–0.02. So I only claim differences that hold across pretraining seeds (the &lt;EOT&gt; vs last-token result) or that are large (−62%, uid2 +14%, native 2.5×). Bootstrap CIs are in <code>runs/RESULTS.md</code>.</div></div>
 
 <h3>Protocol</h3>
@@ -719,7 +727,7 @@ XGBoost hist on CPU (32 threads), learning rate 0.05, max depth 8, subsample 0.8
 <tr><td>Fine-tuning test AP pretrained vs random</td><td>0.134 vs 0.120; blend AUC 0.809</td></tr>
 <tr><td>Transfer value loss: corpus-init vs scratch (1k)</td><td>0.643 vs 0.718; 4k in-domain 0.632; zero-shot 9.71</td></tr>
 <tr><td>Model</td><td>26.6M params, d 512, 8 layers, 8 heads, 4k steps × 64 × 1,024</td></tr>
-<tr><td>Corpus</td><td>23 tables + 400k PaySim, 87.3M tokens</td></tr>
+<tr><td>Corpus</td><td>22 harvested tables + PaySim (400k) = 23 tables, 983,571 rows, 87.3M tokens; ~7 are transaction tables</td></tr>
 </table>
 
 <h2>A.3 Where everything is</h2>
