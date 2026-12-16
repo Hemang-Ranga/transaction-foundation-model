@@ -164,3 +164,28 @@ To achieve the ultimate goal of a "True Transaction Foundation Model" that is sc
    Design a fair comparison between the original fixed-schema representation and the proposed variable-length representation on downstream fraud tasks. Test the `<EOT>` pooling hypothesis against last-token pooling.
 4. **Phase 4: Schema Robustness & Cross-Dataset Transferability**
    If validated, investigate robustness to missing fields and randomized field order. Finally, attempt cross-dataset transferability (investigating zero-shot/few-shot goals) using a unified ontology.
+
+---
+
+## 9. Current Implementation & Experiment Status (Updated December 2026)
+
+All scripts, datasets (`data_harvested/`, `data_ieee/`), and trained weights (`models/tabular_foundation_model.pt`) from the `gilhost1` H200 server have been **recovered from backup and merged into this repository**. The thesis status is categorized below:
+
+1. **Implemented & Preserved in This Repository**:
+   - Baseline TabFormer & IEEE-CIS adaptation notebooks (`01_*` through `05_*`), `src/tokenizer/financial_pipeline.py`, `src/decoder_inference.py`, and `scripts/train_decoder_model.py`.
+   - `experiments/01_prototype.py`: `BipartiteTokenizer` (`<FIELD> VALUE ... <EOT>`), dynamic missing-field omission, and causal label masking (3 unit tests passed).
+   - `experiments/02_smoke_test.py`: 2-layer PyTorch `TinyCausalModel` synthetic smoke test (loss converged `2.9594 -> 0.4910`).
+   - `experiments/03_delimited_tokenizer.py`: `DelimitedTabularTokenizer` (`<BOS> <FIELD_i> VALUE_i <EOF> ... <EOT>`) with quantile binning and missing-field omission (4 unit tests passed in `0.003s`).
+   - `experiments/04_multischema_smoke_test.py`: 5-schema boundary smoke test on H200 (loss `4.1011 -> 0.1293`, `100%` `<EOF>` and `100%` Top-3 `<EOT>` accuracy).
+   - `scripts/harvest_datasets.py` & `scripts/master_pipeline.py`: End-to-end 105-table harvesting (`data_harvested/`), 4-layer `TabularCausalTransformer` (`3,269,206` params, `vocab_size=2134`, `d_model=256`, `max_seq_len=256`) saved to `models/tabular_foundation_model.pt`, and zero-shot IEEE-CIS evaluation (`ROC-AUC: 0.4931 -> 0.5345`; `PR-AUC: 0.0300 -> 0.0347`).
+
+2. **Critical Code-Audit Findings (Must Address Before Scaling Up)**:
+   - **Unseen-Schema Generalization Bug**: `DelimitedTabularTokenizer.encode_row()` only iterates over training `self.schema` keys with exact-case matching, skipping unseen or Title-Cased IEEE-CIS fields instead of generalizing via subword/semantic field representations or `<FIELD_UNK>`.
+   - **Corpus Skew & Small Sample**: `78/105` tables in `data_harvested/` are OpenML Forex bar streams (PaySim and TabFormer failed silently during harvesting), and `master_pipeline.py` sampled only `200` randomly shuffled rows/table (`2,625` sequences total), discarding sequential user histories.
+   - **Raw Baseline & Inference Parity**: The `0.4931` raw XGBoost baseline must be audited against `01_ieee_dataset_baseline.py`, `<BOS>` should be included during inference, and tokenizer artifacts must be saved alongside `.pt` weights.
+
+3. **Open Questions & Next Steps on New GPU Server**:
+   - **Semantic / Open-Vocabulary Field & Value Encoding**: Move from closed dataset-prefixed `<FIELD_*>` IDs to subword/semantic field-name representations and leak-free numeric encoding so unseen schemas genuinely transfer zero-shot.
+   - **Scale-Up & Ablations**: Train at `29M`–`100M+` parameter scale (RoPE + SwiGLU Llama-style decoder) with longer context (`seq_len >= 512–2048` preserving chronological user transaction histories), and run controlled ablations comparing `<EOT>` vs. last-token/mean pooling, full embeddings vs. 64d PCA, and canonical vs. randomized field ordering.
+
+*(See [AGENT_HANDOFF.md](AGENT_HANDOFF.md), [CLAUDE.md](CLAUDE.md), and [experiments/EXPERIMENT_LOG.md](experiments/EXPERIMENT_LOG.md) for the complete operational handoff, audit details, and metric logs.)*
