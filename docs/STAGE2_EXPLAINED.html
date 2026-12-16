@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stage-2 Thesis Explained — Schema-Agnostic Transaction Foundation Model</title>
+<style>
+@page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+:root { --blue:#257de0; --orange:#f47230; --green:#00b894; --ink:#1d2330; --muted:#5b6475; --line:#d9dee7; --soft:#f4f6fa; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--ink); font-size: 10.6pt; line-height: 1.5; margin: 0; }
+h1, h2, h3, h4 { font-family: Georgia, "Times New Roman", serif; color: #10233f; line-height: 1.25; }
+h1 { font-size: 23pt; margin: 0 0 6pt; border-bottom: 3px solid var(--blue); padding-bottom: 6pt; }
+h2 { font-size: 15pt; margin: 18pt 0 6pt; color: var(--blue); }
+h3 { font-size: 12pt; margin: 13pt 0 4pt; }
+h4 { font-size: 10.8pt; margin: 10pt 0 3pt; }
+h1, h2, h3, h4, .qq { break-after: avoid-page; page-break-after: avoid; }
+h2 + p, h3 + p, h2 + ul, h3 + ul { break-before: avoid-page; }
+p { margin: 4pt 0 7pt; text-align: justify; }
+ul, ol { margin: 3pt 0 8pt; padding-left: 18pt; }
+li { margin: 2pt 0; }
+code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 9.2pt; background: #eef1f6; padding: 0 3px; border-radius: 3px; }
+pre { font-family: Consolas, monospace; font-size: 8.8pt; background: #f1f3f8; border: 1px solid var(--line); border-radius: 5px; padding: 7pt 9pt; white-space: pre-wrap; page-break-inside: avoid; }
+table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; font-size: 9.3pt; page-break-inside: avoid; }
+th { background: #e8eef8; color: #10233f; text-align: left; font-weight: 600; }
+th, td { border: 1px solid var(--line); padding: 3.5pt 6pt; vertical-align: top; }
+tr:nth-child(even) td { background: #fafbfd; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.chapter { page-break-before: always; }
+.cap { font-size: 9pt; color: var(--muted); margin-top: -4pt; }
+.box { border-left: 4px solid var(--blue); background: #eef5fe; padding: 7pt 10pt; margin: 8pt 0 10pt; border-radius: 0 5px 5px 0; page-break-inside: avoid; }
+.box.warn { border-color: var(--orange); background: #fff3ec; }
+.box.good { border-color: var(--green); background: #e9f8f4; }
+.box.grey { border-color: #8a94a6; background: var(--soft); }
+.box b.t { display: block; margin-bottom: 2pt; color: #10233f; }
+figure { margin: 8pt 0 12pt; text-align: center; page-break-inside: avoid; }
+figure img { max-width: 92%; border: 1px solid var(--line); border-radius: 4px; }
+figcaption { font-size: 9pt; color: var(--muted); margin-top: 3pt; }
+.tok { display: inline-block; font-family: Consolas, monospace; font-size: 8.6pt; padding: 1pt 4pt; margin: 1.5pt 1pt; border-radius: 3px; border: 1px solid; }
+.t-s { background: #eceff4; border-color: #b8c0cc; }
+.t-f { background: #e3eefc; border-color: #8db8ee; color: #0f4c99; }
+.t-v { background: #fde9df; border-color: #f2a986; color: #9a3a0e; }
+.t-e { background: #dff5ef; border-color: #7fd6bf; color: #0a6b53; }
+.tokrow { margin: 4pt 0 8pt; line-height: 1.9; }
+.flow { display: flex; align-items: stretch; gap: 0; margin: 8pt 0 12pt; page-break-inside: avoid; }
+.flow .st { flex: 1; border: 1.5px solid var(--blue); border-radius: 6px; padding: 5pt 6pt; font-size: 8.6pt; text-align: center; background: #f5f9ff; }
+.flow .st b { display: block; font-size: 9pt; color: #10233f; }
+.flow .ar { align-self: center; padding: 0 4pt; color: var(--blue); font-size: 14pt; }
+.cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .title { margin-top: 38mm; }
+.cover h1 { font-size: 28pt; border: none; }
+.cover .sub { font-size: 14pt; color: var(--muted); font-family: Georgia, serif; }
+.cover .band { height: 8px; background: linear-gradient(90deg, var(--blue), var(--green), var(--orange)); border-radius: 4px; margin: 14pt 0; }
+.toc ol { list-style: none; padding-left: 0; }
+.toc li { padding: 3pt 0; border-bottom: 1px dotted var(--line); }
+.toc a { color: var(--ink); text-decoration: none; }
+.toc .n { display: inline-block; width: 26pt; color: var(--blue); font-weight: 600; }
+.slide { border: 1px solid var(--line); border-radius: 6px; padding: 6pt 10pt; margin: 7pt 0; page-break-inside: avoid; }
+.slide .h { display: flex; justify-content: space-between; font-weight: 600; color: #10233f; border-bottom: 1px solid var(--line); padding-bottom: 2pt; margin-bottom: 3pt; }
+.slide .h .tm { color: var(--orange); font-family: Consolas, monospace; }
+.slide p, .slide ul { margin: 2pt 0 3pt; font-size: 9.6pt; }
+.q { margin: 8pt 0; page-break-inside: avoid; }
+.q .qq { font-weight: 600; color: #10233f; }
+.q .qq::before { content: "Q" counter(qn) ". "; counter-increment: qn; color: var(--orange); }
+.qs { counter-reset: qn; }
+.q .aa { margin: 2pt 0 0 14pt; font-size: 10pt; }
+.two { display: flex; gap: 12pt; }
+.two > div { flex: 1; }
+.kpi { display: flex; gap: 8pt; margin: 8pt 0 12pt; page-break-inside: avoid; }
+.kpi div { flex: 1; border: 1px solid var(--line); border-radius: 6px; padding: 6pt; text-align: center; }
+.kpi .v { font-size: 17pt; font-family: Georgia, serif; color: var(--blue); display: block; }
+.kpi .l { font-size: 8.4pt; color: var(--muted); }
+.small { font-size: 9pt; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<section class="cover">
+  <div class="title">
+    <div class="small">M.Tech Thesis · Stage-2 Evaluation · Companion Guide</div>
+    <div class="band"></div>
+    <h1>Towards a Schema-Agnostic Transaction Foundation Model</h1>
+    <div class="sub">Everything done in Stage 2, explained in plain language, with the theory behind it, a 30-minute presentation plan and probable viva questions</div>
+    <div class="band"></div>
+  </div>
+  <div>
+    <p><b>Hemang Ranga</b> (CS25MTECH14005)<br>Department of Computer Science &amp; Engineering, IIT Hyderabad<br>December 2026</p>
+    <p class="small">Source of truth for every number in this guide: <code>THESIS_STAGE2_REPORT.md</code>, <code>experiments/EXPERIMENT_LOG.md</code>, <code>runs/RESULTS.md</code> and <code>runs/results/*.json</code> on branch <code>stage2-v2</code>. If a number here ever disagrees with those files, the files win.</p>
+  </div>
+</section>
+
+<!-- ============================ TOC ============================ -->
+<section class="chapter toc">
+<h1>Contents</h1>
+<ol>
+  <li><a href="#c0"><span class="n">0</span>Read this first: the whole thesis on one page</a></li>
+  <li><a href="#c1"><span class="n">1</span>Background theory in easy language</a></li>
+  <li><a href="#c2"><span class="n">2</span>Past work recap (Stage 1 and the V1 prototype)</a></li>
+  <li><a href="#c3"><span class="n">3</span>The audit of V1 and why Experiment 5 was retracted</a></li>
+  <li><a href="#c4"><span class="n">4</span>Data used in Stage 2</a></li>
+  <li><a href="#c5"><span class="n">5</span>Turning a table into tokens (the tokenizer)</a></li>
+  <li><a href="#c6"><span class="n">6</span>The model and how it is pretrained</a></li>
+  <li><a href="#c7"><span class="n">7</span>Using the model: embeddings, surprisal, fine-tuning, and the evaluation protocol</a></li>
+  <li><a href="#c8"><span class="n">8</span>Experiments and results</a></li>
+  <li><a href="#c9"><span class="n">9</span>Honest assessment: is it really schema-agnostic? are the embeddings good?</a></li>
+  <li><a href="#c10"><span class="n">10</span>Future work (roadmap for the rest of the thesis)</a></li>
+  <li><a href="#c11"><span class="n">11</span>How to present this in 30 minutes</a></li>
+  <li><a href="#c12"><span class="n">12</span>Probable viva questions with model answers</a></li>
+  <li><a href="#c13"><span class="n">A</span>Appendix: glossary, numbers cheat-sheet, file map, commands</a></li>
+</ol>
+<div class="box grey"><b class="t">How to read this guide</b>
+If you have 10 minutes, read Chapter 0 and Chapter 9. If you have an hour, read Chapters 0, 2, 3, 8, 9 and 11. Chapters 1, 5, 6 and 7 are the theory you need to answer “why / how” questions in the viva. Chapter 12 is for rehearsal: cover the answers and try to say them aloud.</div>
+</section>
+
+<!-- ============================ CH 0 ============================ -->
+<section class="chapter" id="c0">
+<h1>0. Read this first: the whole thesis on one page</h1>
+
+<h3>The problem in one paragraph</h3>
+<p>Banks and payment companies have many transaction tables, and each has <b>different columns</b> (a “schema”). NVIDIA’s Transaction Foundation Model (TFM), which Stage 1 reproduced, reads transactions only in one fixed 12-column format. So every new data source must first be <i>manually squeezed</i> into those 12 columns. The goal of this thesis is a model that can read <b>any</b> transaction table as it is — any number of columns, any column names, missing values allowed — a <b>schema-agnostic</b> foundation model.</p>
+
+<h3>What Stage 2 did, in five lines</h3>
+<ol>
+  <li><b>Checked the old work (V1) and found it was broken.</b> The “zero-shot IEEE-CIS” result of Experiment 5 was computed on a different dataset, with all-zero labels replaced by fake ones, and that dataset was in the training data. The result was retracted (Chapter 3).</li>
+  <li><b>Rebuilt the whole pipeline</b> (folder <code>tfm2/</code>): new tokenizer with three formats, a 26.6M-parameter Llama-style model, history-aware embeddings, surprisal features, fine-tuning, and a strict evaluation protocol (Chapters 5–7).</li>
+  <li><b>Measured the cost of a fixed schema:</b> squeezing IEEE-CIS into 12 columns drops the best achievable fraud AP from <b>0.534 to 0.202 (−62%)</b>. This is the strongest argument for the thesis topic.</li>
+  <li><b>Showed the schema-agnostic model learns real information:</b> on the native 45-column table its label-free features reach <b>AP 0.467 — 87% of a supervised XGBoost</b>, and pretraining beats an untrained copy by 1.2–2.5×.</li>
+  <li><b>Reported honest negatives:</b> no frozen or fine-tuned model feature beats XGBoost on raw columns; zero-shot transfer to a brand-new table does not work yet. These define the rest of the thesis (Chapter 10).</li>
+</ol>
+
+<div class="kpi">
+  <div><span class="v">−62%</span><span class="l">AP lost by forcing IEEE-CIS into the fixed 12-field schema (0.534 → 0.202)</span></div>
+  <div><span class="v">87%</span><span class="l">of supervised AP reached by label-free surprisal features on the native schema (0.467 / 0.534)</span></div>
+  <div><span class="v">+14%</span><span class="l">AP from the right customer key for history features (0.202 → 0.230)</span></div>
+  <div><span class="v">≈4×</span><span class="l">in-domain compute saved by corpus pretraining (in LM loss, not yet downstream)</span></div>
+</div>
+
+<h3>The three findings you should remember</h3>
+<div class="box good"><b class="t">1. Schema-agnostic is necessary, not a convenience.</b> A fixed schema throws away most of the signal before any model is trained (−62% AP).</div>
+<div class="box good"><b class="t">2. The delimited grammar costs nothing in quality and is more robust.</b> When training compute is matched, delimited and fused formats give similar embeddings; the <code>&lt;EOT&gt;</code> summary token beats NVIDIA’s last-token pooling on two pretraining seeds (+23%), and last-token pooling collapses when the fused model over-trains.</div>
+<div class="box good"><b class="t">3. For sequence models, the customer key decides everything.</b> With the Stage-1 customer ID, history features give nothing; with a better key (<code>uid2</code>) the same features give +14% AP.</div>
+<div class="box warn"><b class="t">The honest negative to say before the panel says it.</b> Embeddings alone and embeddings + raw features do not beat XGBoost on raw features under one fixed protocol. Stage 1’s reported lift came from tuning each feature set separately and does not reproduce under a fixed protocol. This is common for tabular data (trees are very strong) and is exactly what the roadmap targets.</div>
+</section>
+
+<!-- ============================ CH 1 ============================ -->
+<section class="chapter" id="c1">
+<h1>1. Background theory in easy language</h1>
+
+<h2>1.1 Tabular data, transactions and fraud</h2>
+<p>A transaction table is a spreadsheet: one <b>row</b> per payment, one <b>column</b> per attribute (amount, time, card, merchant, e-mail domain …). The list of columns and their types is the <b>schema</b>. Fraud detection is a <b>binary classification</b> task: predict whether a row is fraudulent. Fraud is rare (3.5% in IEEE-CIS), so the data is <b>imbalanced</b>; a model that always says “not fraud” is 96.5% accurate but useless. That is why we use AP (below), not accuracy.</p>
+<p>Transactions of the same customer form a <b>sequence over time</b>. Many fraud signals are about the sequence: “five payments in two minutes” (velocity), “a much bigger amount than usual”, “a new device”. A model that reads a customer’s history can, in principle, learn such signals by itself.</p>
+
+<h2>1.2 Foundation models</h2>
+<p>A <b>foundation model</b> is a large model trained once on lots of <b>unlabelled</b> data with a generic task (e.g. “predict the next word”), and then reused for many <b>downstream</b> tasks (fraud, credit risk, churn …), either by taking its internal vectors (<b>embeddings</b>) as features, or by <b>fine-tuning</b> it with a few labels. GPT-style language models are the best-known example. A <b>Transaction Foundation Model (TFM)</b> applies the same idea to payment data: turn transactions into tokens and train a language model on them.</p>
+
+<h2>1.3 Tokens and vocabulary</h2>
+<p>A language model reads a list of integers called <b>tokens</b>. The set of all possible tokens is the <b>vocabulary</b>. For text, tokens are word pieces. For tables we must <i>design</i> the tokens: how to write the column name, how to write the value, how to mark where a field or a transaction ends. That design is called the <b>serialisation</b> or <b>grammar</b>, and it is the central topic of this thesis (Chapter 5).</p>
+
+<h2>1.4 Transformers and causal attention</h2>
+<p>A <b>Transformer</b> turns each token into a vector (an <b>embedding</b> of size <i>d</i>, here 512) and then repeatedly mixes information between positions with <b>self-attention</b>: every position looks at other positions and takes a weighted average of their information. In a <b>causal</b> (decoder-only, GPT-style) transformer, position <i>t</i> may only look at positions ≤ <i>t</i>, never the future. This is required for <b>next-token prediction</b>: the model sees tokens 1…<i>t</i> and predicts token <i>t</i>+1. Training minimises the <b>cross-entropy loss</b> — the negative log-probability (in “nats”) the model gives to the correct next token. Lower loss = better predictions.</p>
+<div class="box"><b class="t">Why causal only? (thesis rule 1)</b>
+Causal attention means the representation of transaction <i>t</i> depends only on the past. In a chronological evaluation this guarantees that no information from future transactions leaks into the features. It also keeps the model a proper <i>generative</i> model, so it can compute probabilities (surprisal) and generate synthetic data.</div>
+
+<h2>1.5 Modern Transformer parts used here (Llama-style)</h2>
+<ul>
+  <li><b>RMSNorm</b>: a cheaper version of layer normalisation (rescales each vector by its root-mean-square). Keeps training stable.</li>
+  <li><b>RoPE (rotary position embedding)</b>: tells the model the <i>order</i> of tokens by rotating query/key vectors by an angle proportional to the position. Attention then depends on the <i>relative</i> distance between tokens.</li>
+  <li><b>SwiGLU</b>: the feed-forward block after attention; a gated activation (SiLU(xW<sub>1</sub>) ⊙ xW<sub>2</sub>) that works better than ReLU in modern LLMs.</li>
+  <li><b>Tied embeddings</b>: the same matrix is used to read tokens in and to score the next token out — fewer parameters.</li>
+  <li><b>SDPA with <code>is_causal=True</code></b>: PyTorch’s fast attention kernel with the causal mask.</li>
+</ul>
+
+<h2>1.6 Embeddings and pooling</h2>
+<p>After the last layer, every token position has a 512-number vector (“hidden state”). To get <b>one vector per transaction</b> we must <b>pool</b>: take the vector at the last token (NVIDIA’s choice), at a special summary token like <code>&lt;EOT&gt;</code>, or the mean over the transaction’s tokens. That vector is the transaction <b>embedding</b>. Under causal attention, only the <i>last</i> position of a transaction has seen the whole transaction, so the choice of pooling matters a lot.</p>
+
+<h2>1.7 PCA</h2>
+<p><b>Principal Component Analysis</b> rotates the 512 dimensions so that the first few directions carry most of the variation, and keeps only the first 64. It shrinks the features so that tree models are not drowned in 512 noisy columns. We fit PCA on training rows only.</p>
+
+<h2>1.8 XGBoost (gradient-boosted trees)</h2>
+<p>XGBoost builds many small decision trees one after another; each new tree fixes the mistakes of the previous ones. It is the strongest general method for tabular data (Grinsztajn et al., NeurIPS 2022 show trees still beat deep nets on most tables). We use it as the <b>downstream judge</b>: give it a feature set (raw columns, embeddings, or both), train it on the train period, early-stop on the validation period, measure on the test period. Same settings for every feature set — this is the <b>fixed protocol</b>.</p>
+
+<h2>1.9 Metrics: AP and ROC-AUC</h2>
+<ul>
+  <li><b>ROC-AUC</b>: the probability that a random fraud gets a higher score than a random non-fraud. 0.5 = random, 1.0 = perfect. It is not very sensitive when the positive class is rare.</li>
+  <li><b>AP (Average Precision, area under the precision–recall curve)</b>: how clean the top of the ranked list is. A random model gets AP ≈ fraud rate (≈ 0.035 here). It is the <b>primary metric</b> because a fraud team only reviews the top of the list.</li>
+</ul>
+
+<h2>1.10 Seeds, confidence intervals, controls</h2>
+<ul>
+  <li><b>Seeds</b>: random starting points. We train XGBoost with 3 seeds and report mean ± standard deviation. For two key models we also repeated <i>pretraining</i> with a second seed.</li>
+  <li><b>Bootstrap CI</b>: resample the test set 1,000 times with replacement, recompute AP each time, and take the 2.5% and 97.5% percentiles → a 95% confidence interval.</li>
+  <li><b>Controls</b>: (i) raw features; (ii) raw + hand-crafted history features; (iii) a <b>random-initialised model</b> with the same architecture, tokenizer and inputs but no training. If a pretrained model does not beat the random model, the pretraining did not help.</li>
+</ul>
+
+<h2>1.11 Surprisal</h2>
+<p>A causal model gives a probability to each next token. The <b>surprisal</b> of a value is −log p(value | everything before it). A high surprisal means “this value was unexpected for this customer at this moment”. Summing surprisal over the tokens of one field gives one number per field — an <i>interpretable</i> unusualness score that needs no labels.</p>
+
+<h2>1.12 What “schema-agnostic” means (levels)</h2>
+<table>
+<tr><th>Level</th><th>What the model can handle</th><th>Status after Stage 2</th></tr>
+<tr><td>1</td><td>Any number of columns, missing values</td><td>Done (delimited grammar, omit missing)</td></tr>
+<tr><td>2</td><td>Columns in any order</td><td>Input supported; robustness not yet tested (roadmap item 5)</td></tr>
+<tr><td>3</td><td>Some columns absent at test time</td><td>Input supported; robustness not yet tested</td></tr>
+<tr><td>4</td><td>Unseen column names that share words (<code>Merchant City</code> ↔ <code>city</code>)</td><td>Done in encoding (shared word pieces + hashed buckets)</td></tr>
+<tr><td>5</td><td>Synonyms / different names for the same meaning (<code>amt</code> ↔ <code>TransactionAmt</code>)</td><td>Not yet (roadmap item 4: column-name sentence embeddings)</td></tr>
+<tr><td>6</td><td>Zero-shot use on a new table with useful features</td><td>Not yet (Section 8.8)</td></tr>
+</table>
+</section>
+
+<!-- ============================ CH 2 ============================ -->
+<section class="chapter" id="c2">
+<h1>2. Past work recap (Stage 1 and the V1 prototype)</h1>
+
+<h2>2.1 Stage 1: reproducing NVIDIA’s Transaction Foundation Model</h2>
+<p>Stage 1 reproduced NVIDIA’s TFM blueprint and adapted it to IEEE-CIS. The pipeline:</p>
+<div class="flow">
+  <div class="st"><b>Data</b>TabFormer / IEEE-CIS mapped to 12 fields</div><div class="ar">→</div>
+  <div class="st"><b>Tokenizer</b>fixed 12 fused tokens per transaction (e.g. <code>AMT_4</code>)</div><div class="ar">→</div>
+  <div class="st"><b>Model</b>Llama decoder, ~29M params, next-token prediction</div><div class="ar">→</div>
+  <div class="st"><b>Embedding</b>last-token hidden state (512-d) → PCA-64</div><div class="ar">→</div>
+  <div class="st"><b>XGBoost</b>raw / embeddings / raw+emb</div>
+</div>
+<p>To use IEEE-CIS (which has no customer ID), proxy keys were built: card = <code>card1–5</code>, user = card + <code>addr1–2</code> + <code>P_emaildomain</code>. The 434 IEEE columns were mapped onto the TabFormer schema (Year, Month, Day, Hour, Amount, Use Chip, Merchant Name ← card1, Merchant City ← e-mail domain, Merchant State ← card4, Zip ← addr1, MCC ← card6 …). Chronological split: 472,006 / 56,949 / 61,585 rows.</p>
+
+<table>
+<tr><th>Stage-1 result</th><th>Features</th><th class="num">ROC-AUC</th><th class="num">AP</th></tr>
+<tr><td>TabFormer (synthetic credit cards): raw</td><td>13</td><td class="num">0.9885</td><td class="num">0.1238</td></tr>
+<tr><td>TabFormer: embeddings only</td><td>64</td><td class="num">0.8822</td><td class="num">0.0168</td></tr>
+<tr><td>TabFormer: raw + embeddings</td><td>77</td><td class="num">0.9906</td><td class="num">0.1418 (+14.5%)</td></tr>
+<tr><td>IEEE-CIS (mapped): raw</td><td>13</td><td class="num">0.7751</td><td class="num">0.1657</td></tr>
+<tr><td>IEEE-CIS: embeddings only</td><td>64</td><td class="num">0.7454</td><td class="num">0.1471</td></tr>
+<tr><td>IEEE-CIS: raw + embeddings</td><td>77</td><td class="num">0.7945</td><td class="num">0.1797 (+8.5%)</td></tr>
+</table>
+<p class="cap">Stage-1 numbers used a separate hyper-parameter search for each feature set. Stage 2 re-evaluates everything with one fixed protocol (Section 7.5).</p>
+
+<p>Stage 1 also identified the weaknesses that motivate the thesis (<code>THESIS_BASELINE_ANALYSIS.md</code>): (1) the <b>fixed 12-field grammar</b> — every source must be hand-mapped; (2) <b>fused tokens</b> (<code>AMT_4</code>) mix the field name with the value, so nothing is shared between tables; (3) <b>last-token pooling</b> may be a bottleneck; (4) <b>no explicit time</b> between transactions (velocity); (5) embeddings are general behaviour, not fraud-specific. Five research directions were proposed; Direction 5, the “native tabular LLM” with variable-length delimited serialisation, became the thesis focus.</p>
+
+<h2>2.2 The V1 prototype (Experiments 0–5, built with an AI agent)</h2>
+<table>
+<tr><th>Exp</th><th>What it did</th><th>Outcome (as recorded)</th><th>Status after audit</th></tr>
+<tr><td>0</td><td>Audit of the NVIDIA baseline code</td><td>Confirmed fixed 12-token grammar and last-token pooling</td><td>Stands</td></tr>
+<tr><td>1</td><td>Bipartite tokenizer prototype <code>&lt;FIELD&gt; VALUE … &lt;EOT&gt;</code>, missing fields omitted</td><td>3 unit tests passed</td><td>Stands (engineering)</td></tr>
+<tr><td>2</td><td>2-layer causal model smoke test on 500 synthetic rows</td><td>Loss 2.96 → 0.49</td><td>Stands (engineering)</td></tr>
+<tr><td>3</td><td>Delimited tokenizer with <code>&lt;EOF&gt;</code> and <code>&lt;EOT&gt;</code>, quantile bins</td><td>4 unit tests passed</td><td>Stands as unit test; had the unseen-field bug</td></tr>
+<tr><td>4</td><td>Multi-schema smoke test on 5 tables, 3-layer model</td><td>Loss 4.10 → 0.13; <code>&lt;EOF&gt;</code> accuracy 100%</td><td>100% is trivial by construction (Chapter 3)</td></tr>
+<tr><td>5</td><td>105-table pretraining (3.27M params), “zero-shot IEEE-CIS”</td><td>ROC-AUC 0.49 / 0.49 / 0.53</td><td><b>Retracted</b></td></tr>
+</table>
+<p>The Stage-2 task was to check whether V1 could be scaled up. The audit (next chapter) showed it could not be used as it was, so Stage 2 rebuilt the pipeline.</p>
+</section>
+
+<!-- ============================ CH 3 ============================ -->
+<section class="chapter" id="c3">
+<h1>3. The audit of V1 and why Experiment 5 was retracted</h1>
+<p>Before building on V1, every reported number was re-derived from the recovered code, data and checkpoint (script <code>tfm2/audit_v1.py</code>, output <code>runs/results/audit_v1.json</code>). Think of it as “check the foundation before adding floors”.</p>
+
+<table>
+<tr><th>ID</th><th>What was wrong (plain language)</th><th>How we know</th><th>Consequence</th></tr>
+<tr><td>A1</td><td><b>Wrong dataset.</b> The folder called <code>data_ieee/temporal_split/</code> did not contain IEEE-CIS. The raw IEEE files were missing, so a fallback silently downloaded a different dataset (ULB credit-card fraud, OpenML 1597: columns <code>V1…V28, Amount</code>).</td><td>Opened the parquet files on the server.</td><td>Exp-5 says nothing about IEEE-CIS.</td></tr>
+<tr><td>A2</td><td><b>Labels were all zero, then faked.</b> OpenML returns labels as text <code>'0'/'1'</code>; the code checked <code>y == 1</code> (a number), so all 492 frauds were lost. A second fallback then set the first 3% of rows to “fraud”.</td><td>Label counts are 0 frauds in train and test; <code>(y.astype(str)=='1')</code> finds 492.</td><td>ROC-AUC ≈ 0.49 is exactly what random labels give.</td></tr>
+<tr><td>A3</td><td><b>Contamination.</b> The same ULB table was in the pretraining corpus twice under different names.</td><td>V1 recognised 29/29 evaluation columns.</td><td>Even with correct labels it would not be “zero-shot”.</td></tr>
+<tr><td>A4</td><td><b>Unseen-field bug.</b> The encoder looped over the <i>training</i> columns, not the row’s columns, so unknown columns were silently dropped.</td><td>On real IEEE-CIS only 2 of 12 fields were encoded.</td><td>V1 could not read a new schema at all.</td></tr>
+<tr><td>A5</td><td><b>Trivial boundary metric.</b> In V1 every value is exactly one token, so <code>&lt;EOF&gt;</code> always comes at a fixed position.</td><td>Per-token-class loss in V2: delimiter loss → 0 within 500 steps.</td><td>100% <code>&lt;EOF&gt;</code> accuracy is guaranteed, not learned.</td></tr>
+<tr><td>A6</td><td><b>Corpus quality.</b> 78/105 tables were Forex price bars; duplicates under different names (one table 6×); wrong names; PaySim/TabFormer anchors failed to download.</td><td>Column-signature hashing of <code>data_harvested/</code>.</td><td>The corpus was not a transaction corpus.</td></tr>
+<tr><td>A7</td><td><b>Engineering.</b> Tokenizer not saved with the model; GPU hard-coded; one seed; no validation split; 10k/5k subsamples.</td><td>Code review.</td><td>All fixed in V2.</td></tr>
+</table>
+
+<div class="box warn"><b class="t">How to talk about this in the viva</b>
+Say it calmly and early: “While scaling up V1 I re-derived every number and found that Experiment 5 had been evaluated on the wrong table with fabricated labels. I retracted it and rebuilt the pipeline with controls so that this cannot happen again.” Panels respect a candidate who finds their own errors. Stage-1 results are not affected.</div>
+
+<h3>What changed because of the audit</h3>
+<ul>
+  <li>Real IEEE-CIS raw files, re-built splits, row counts verified against Stage 1 (identical 472,006 / 56,949 / 61,585).</li>
+  <li>Encoder iterates over the row’s own columns; unseen names are encoded, never dropped (tests in <code>tfm2/test_tokenizer.py</code>).</li>
+  <li>Values are multi-token, so <code>&lt;EOF&gt;</code> is a real decision; we report <b>value-token loss</b>, not total loss.</li>
+  <li>De-duplicated corpus, Forex capped at 3 tables, PaySim added, IEEE-CIS excluded.</li>
+  <li>Checkpoints bundle weights + config + tokenizer; 3 seeds; bootstrap CIs; random-init control; full splits.</li>
+</ul>
+</section>
+
+<!-- ============================ CH 4 ============================ -->
+<section class="chapter" id="c4">
+<h1>4. Data used in Stage 2</h1>
+
+<h2>4.1 IEEE-CIS</h2>
+<p>IEEE-CIS (Kaggle, Vesta Corporation) has 590,540 card-not-present transactions with 434 columns, 3.50% fraud. The raw <code>train_transaction</code> and <code>train_identity</code> files were taken from a public Hugging Face mirror (<code>aliceczr/ieee-fraud-detection</code>) and joined (<code>tfm2/ieee.py</code>). Main column groups: <code>TransactionAmt</code>, <code>ProductCD</code>, <code>card1–6</code>, <code>addr1–2</code>, <code>dist1</code>, purchaser/recipient e-mail domains, <b>C1–C14</b> (counts, e.g. how many addresses linked to the card), <b>D1–D15</b> (time deltas, e.g. days since card first seen), <b>M1–M9</b> (match flags, e.g. name matches card), V1–V339 (Vesta-engineered), device info.</p>
+
+<h2>4.2 Chronological split (same as Stage 1)</h2>
+<table>
+<tr><th>Split</th><th>Period (reference date 2017-12-01)</th><th class="num">Rows</th><th class="num">Fraud rate</th></tr>
+<tr><td>Train</td><td>before 2018-04-21</td><td class="num">472,006</td><td class="num">3.51%</td></tr>
+<tr><td>Validation</td><td>2018-04-21 to 2018-05-11</td><td class="num">56,949</td><td class="num">3.15%</td></tr>
+<tr><td>Test</td><td>from 2018-05-11</td><td class="num">61,585</td><td class="num">3.70%</td></tr>
+</table>
+<p>Splitting by time (not randomly) imitates deployment: train on the past, predict the future. Pretraining uses <b>only train-period rows</b>; labels are never used before the downstream classifier.</p>
+
+<h2>4.3 Two views of the same table</h2>
+<ul>
+  <li><b>Mapped view</b> — the 12-field TabFormer schema used in Stage 1 (Year, Month, Day, Hour, Time, Amount, Use Chip, Merchant Name, Merchant City, Merchant State, Zip, MCC). This is what a fixed-schema TFM forces you to do.</li>
+  <li><b>Native view</b> — 45 original IEEE-CIS columns with their real names (<code>TransactionAmt, ProductCD, card1–6, addr1–2, dist1, P/R_emaildomain, C1–C14, D1–D4, D10, D11, D15, M1–M9, DeviceType, DeviceInfo</code>). This is what a schema-agnostic TFM should be able to read directly.</li>
+</ul>
+
+<h2>4.4 Who is the “customer”? Entity keys</h2>
+<p>IEEE-CIS has no customer ID, so we must build one to make sequences of a customer’s transactions.</p>
+<table>
+<tr><th>Key</th><th>Definition</th><th class="num">#entities</th><th class="num">tx per entity</th></tr>
+<tr><td><code>uid1</code> (Stage-1 key)</td><td>card1–5 + addr1–2 + P_emaildomain</td><td class="num">94,850</td><td class="num">6.2</td></tr>
+<tr><td><code>uid2</code> (account-level key)</td><td>card1 + addr1 + (day − D1)</td><td class="num">217,850</td><td class="num">2.7</td></tr>
+</table>
+<p><code>D1</code> is “days since the card/account was first seen”, so <i>day − D1</i> is the account’s start date — constant for one real account. This trick is well known from the IEEE-CIS Kaggle competition. It splits <code>uid1</code> groups that actually mix many real accounts.</p>
+
+<h2>4.5 Multi-table pretraining corpus (for the transfer experiment)</h2>
+<p>From V1’s 105 harvested tables: duplicates removed by column signature, Forex capped at 3 tables, ID-like text columns dropped, PaySim (400k sampled rows) added; tables with a customer key are ordered by customer and time. Result: <b>23 tables + PaySim, 87.3M tokens</b>. IEEE-CIS is <b>never</b> in the corpus (thesis rule 3). Tables are sampled with temperature α = 0.5 (p ∝ tokens<sup>0.5</sup>) so that big tables do not dominate.</p>
+</section>
+
+<!-- ============================ CH 5 ============================ -->
+<section class="chapter" id="c5">
+<h1>5. Turning a table into tokens (the tokenizer)</h1>
+<p>File: <code>tfm2/tokenizer.py</code>. One tokenizer class produces three grammars from the <b>same column statistics</b>, so in experiments <b>only the grammar differs</b> — a controlled comparison.</p>
+
+<h2>5.1 The three formats on one example transaction</h2>
+<p>Example: amount 42.50, merchant “walmart”, MCC missing.</p>
+<h4>(a) fused — NVIDIA-style baseline (12 tokens / transaction)</h4>
+<div class="tokrow"><span class="tok t-v">amount=Q7</span><span class="tok t-v">merchant=walmart</span><span class="tok t-v">mcc=&lt;NULL&gt;</span> …</div>
+<p>Field and value are glued into one token, fixed order, missing values written explicitly, no delimiters. The model never sees a “field name” on its own, so nothing can be shared between tables.</p>
+<h4>(b) delimited — the V1 grammar, bug-fixed (36 tokens / transaction)</h4>
+<div class="tokrow"><span class="tok t-s">&lt;BOS&gt;</span><span class="tok t-f">&lt;FIELD:amount&gt;</span><span class="tok t-v">&lt;Q7&gt;</span><span class="tok t-e">&lt;EOF&gt;</span><span class="tok t-f">&lt;FIELD:merchant&gt;</span><span class="tok t-v">walmart</span><span class="tok t-e">&lt;EOF&gt;</span> … <span class="tok t-e">&lt;EOT&gt;</span></div>
+<p>Field and value are separate; <code>&lt;EOF&gt;</code> = end of field, <code>&lt;EOT&gt;</code> = end of transaction; missing MCC simply omitted. But each column is still one closed token, unknown to any other table.</p>
+<h4>(c) open — proposed (≈50 tokens / transaction)</h4>
+<div class="tokrow"><span class="tok t-s">&lt;BOS&gt;</span><span class="tok t-f">&lt;F:amount&gt;</span><span class="tok t-v">&lt;Q:7&gt;</span><span class="tok t-v">&lt;E:1&gt;</span><span class="tok t-v">&lt;M1:4&gt;</span><span class="tok t-v">&lt;M2:2&gt;</span><span class="tok t-e">&lt;EOF&gt;</span><span class="tok t-f">&lt;F:merchant&gt;</span><span class="tok t-f">&lt;F:name&gt;</span><span class="tok t-v">&lt;V:walmart&gt;</span><span class="tok t-e">&lt;EOF&gt;</span> … <span class="tok t-e">&lt;EOT&gt;</span></div>
+<p class="cap">Colours: <span class="tok t-f">field</span> <span class="tok t-v">value</span> <span class="tok t-e">delimiter</span> <span class="tok t-s">special</span>.</p>
+
+<table>
+<tr><th>Format</th><th>Missing value</th><th>Field identity</th><th class="num">tokens / tx (mapped)</th><th>Reads a new schema?</th></tr>
+<tr><td>fused</td><td><code>col=&lt;NULL&gt;</code></td><td>glued into value</td><td class="num">12.0</td><td>No</td></tr>
+<tr><td>delimited</td><td>omitted</td><td>closed per-column token</td><td class="num">36.2</td><td>Only as <code>&lt;F_UNK&gt;</code></td></tr>
+<tr><td>open</td><td>omitted</td><td>shared word pieces</td><td class="num">50.5 (57.2 with velocity)</td><td>Yes</td></tr>
+</table>
+
+<h2>5.2 Field names as shared words</h2>
+<p>Column names are split on case changes, digits and punctuation: <code>TransactionAmt → transaction amt</code>, <code>Merchant Name → merchant name</code>, <code>card1 → card 1</code>, <code>P_emaildomain → p emaildomain</code>. Each word becomes a shared token <code>&lt;F:word&gt;</code>. Words that are not in the vocabulary are mapped to one of 256 hashed buckets <code>&lt;FH:k&gt;</code> instead of one <code>&lt;UNK&gt;</code>, so two different unknown names stay (mostly) different. A model that learned <i>amount</i>, <i>merchant</i>, <i>city</i> on one table gets meaningful tokens on a new table using those words.</p>
+
+<h2>5.3 Numbers: rank + magnitude</h2>
+<p>A number is written as up to five tokens:</p>
+<ul>
+  <li><code>&lt;Q:k&gt;</code> — which of 16 <b>quantile bins</b> of this column it falls in (fitted on the table’s own unlabelled train rows). Gives the <i>relative</i> position (“large for this column”).</li>
+  <li><code>&lt;NEG&gt;</code>/<code>&lt;ZERO&gt;</code> if needed, then <code>&lt;E:e&gt;</code> (power of ten, −6…12), <code>&lt;M1:d&gt;</code>, <code>&lt;M2:d&gt;</code> (first two significant digits). 42.5 → 4.2 × 10<sup>1</sup> → <code>&lt;E:1&gt; &lt;M1:4&gt; &lt;M2:2&gt;</code>. This is the <i>absolute</i> scale and needs no fitting, so “42” means the same in every table.</li>
+</ul>
+<p>A column counts as numeric if ≥ 98% of its values parse as numbers and it has more than 32 distinct values; otherwise it is categorical.</p>
+
+<h2>5.4 Categories: words or hashed buckets</h2>
+<p>Category values are split into words. Frequent corpus words (e.g. <i>visa</i>, <i>credit</i>, <i>gmail</i>, <i>com</i>) get their own <code>&lt;V:word&gt;</code> token (up to 8,000 words, min count 50). Rare values go to one of 2,048 stable-hash buckets <code>&lt;H:k&gt;</code> (CRC32 hash, so the same value always gets the same bucket). The model can therefore still notice “same merchant as last time” for values it has never seen in pretraining.</p>
+
+<h2>5.5 Missing values and delimiters</h2>
+<ul>
+  <li><b>Missing fields are omitted</b> (thesis rule 2), not written as <code>&lt;NULL&gt;</code>. Transactions become variable-length.</li>
+  <li><code>&lt;EOF&gt;</code> closes each field; because values are multi-token, the model must <i>decide</i> when the value is finished — this fixes audit finding A5.</li>
+  <li><code>&lt;EOT&gt;</code> closes each transaction. It is a <b>constant input token</b>, so its hidden state is pure context — a natural learned “summary slot”.</li>
+  <li><code>&lt;BOS&gt;</code> starts every training window and every embedding context.</li>
+  <li><b>Velocity field</b> (optional, “<code>dt</code>” runs): an extra field “seconds since this customer’s previous transaction”, written as a number.</li>
+</ul>
+</section>
+
+<!-- ============================ CH 6 ============================ -->
+<section class="chapter" id="c6">
+<h1>6. The model and how it is pretrained</h1>
+
+<h2>6.1 Architecture (<code>tfm2/model.py</code>)</h2>
+<table>
+<tr><th>Item</th><th>Value</th><th>Why</th></tr>
+<tr><td>Type</td><td>Decoder-only, causal, Llama-style</td><td>Same family as NVIDIA’s TFM; generative; no future leakage</td></tr>
+<tr><td>Width / depth / heads</td><td>d = 512, 8 layers, 8 heads, FFN 1,376</td><td>Matches the 29M NVIDIA baseline size</td></tr>
+<tr><td>Parameters</td><td>26.6M (27.9M with the corpus vocabulary)</td><td>Fair comparison with Stage 1</td></tr>
+<tr><td>Norm / positions / FFN</td><td>RMSNorm, RoPE, SwiGLU</td><td>Modern LLM standard</td></tr>
+<tr><td>Attention</td><td>PyTorch SDPA, <code>is_causal=True</code></td><td>Thesis rule 1</td></tr>
+<tr><td>Embeddings</td><td>Tied input/output</td><td>Fewer parameters</td></tr>
+</table>
+
+<h2>6.2 Training data stream</h2>
+<p>Rows are sorted by (customer, time) and concatenated into one long token stream. Training windows of 1,024 tokens always <b>start at a transaction boundary</b> and begin with <code>&lt;BOS&gt;</code>. For IEEE-CIS only train-period rows are used. The model therefore learns “given this customer’s recent transactions, what comes next?”.</p>
+
+<h2>6.3 Optimisation</h2>
+<p>AdamW (β = 0.9/0.95, weight decay 0.1), learning rate 6×10<sup>-4</sup> with 500-step warm-up and cosine decay to 10%, bf16 mixed precision, batch 64 × 1,024 tokens, 4,000 steps (≈262M tokens) for in-domain runs; ≈690k tokens/s on one H200. The random-init control is the same script with <code>--steps 0</code>. <code>--init</code> starts from another checkpoint (continued pretraining).</p>
+
+<h2>6.4 Per-token-class loss (an important idea)</h2>
+<p>The loss is logged separately for each token class: special, <code>&lt;EOF&gt;</code>, <code>&lt;EOT&gt;</code>, field-name, value. Field names and delimiters are almost perfectly predictable (they follow the schema), so their loss falls to ≈ 0 nats within ~500 steps. <b>All the information is in the value tokens.</b> Total loss mixes easy and hard tokens in different proportions for each grammar, so it cannot compare grammars. We compare <b>value-token loss</b>, and we measure it on <b>held-out validation-period windows</b> (<code>tfm2/heldout.py</code>) to detect memorisation.</p>
+
+<table>
+<tr><th>Model</th><th class="num">train value loss</th><th class="num">val value loss</th><th class="num">val field</th><th class="num">val &lt;EOF&gt;</th></tr>
+<tr><td>open</td><td class="num">0.606</td><td class="num">0.686</td><td class="num">0.007</td><td class="num">0.0003</td></tr>
+<tr><td>open + velocity</td><td class="num">0.568</td><td class="num">0.632</td><td class="num">0.007</td><td class="num">0.0003</td></tr>
+<tr><td>delimited</td><td class="num">0.827</td><td class="num">1.136</td><td class="num">0.013</td><td class="num">0.0000</td></tr>
+<tr><td>fused, 4k steps (≈46 epochs)</td><td class="num">0.069</td><td class="num">0.660</td><td class="num">—</td><td class="num">—</td></tr>
+<tr><td>fused, 1k steps (≈11 epochs)</td><td class="num">0.951</td><td class="num">1.031</td><td class="num">—</td><td class="num">—</td></tr>
+</table>
+
+<h2>6.5 Steps vs epochs — why there are two fused models</h2>
+<p>The fused format uses 12 tokens per transaction, the open format ~50. With the same number of <b>steps</b> (same tokens), the fused model reads its much shorter stream ≈46 times, memorises it (train loss 0.069 vs val 0.660, a 10× gap), while the open model sees its data ≈11 times. To be fair we also trained fused for 1k steps (≈11 epochs, <b>epoch-matched</b>). Both comparisons are reported.</p>
+
+<figure><img src="../runs/figures/pretraining_loss.png" alt="Pretraining loss curves"><figcaption>Figure 1. Pretraining loss curves for the Stage-2 runs (from <code>runs/figures/pretraining_loss.png</code>).</figcaption></figure>
+</section>
+
+<!-- ============================ CH 7 ============================ -->
+<section class="chapter" id="c7">
+<h1>7. Using the model: embeddings, surprisal, fine-tuning, and the evaluation protocol</h1>
+
+<h2>7.1 History-conditioned embeddings (<code>tfm2/embed.py</code>)</h2>
+<p>To embed transaction <i>t</i>, the model reads <code>&lt;BOS&gt; tx<sub>t−K</sub> … tx<sub>t−1</sub> tx<sub>t</sub></code> — the K previous transactions of the same customer, then <i>t</i> itself (cut from the left to 1,024 tokens). Because attention is causal, the result depends only on <i>t</i> and its past. K = 15 by default (K = 4 for the 45-column native view, whose rows are long); K = 0 and K = 3 are ablations.</p>
+<p>From one forward pass we read three pooled vectors:</p>
+<ul>
+  <li><b>eot</b> — hidden state at the final token (<code>&lt;EOT&gt;</code>; for the fused grammar it is NVIDIA’s last-token pooling);</li>
+  <li><b>mean</b> — average over the tokens of transaction <i>t</i>;</li>
+  <li><b>prev</b> — hidden state of the token before the final one.</li>
+</ul>
+
+<h2>7.2 Surprisal features (<code>nll</code>)</h2>
+<p>From the same pass, for each field of transaction <i>t</i>: surprisal = −log p(value tokens | earlier fields of <i>t</i>, K previous transactions). One number per present field (missing = absent), plus total and maximum. This turns the generative model into a <b>conditional density model</b>: “how unusual was this amount / device / e-mail for this customer?”. No labels are needed, and each number is tied to a named field (interpretable).</p>
+
+<h2>7.3 Fine-tuning (<code>tfm2/finetune.py</code>)</h2>
+<p>Instead of freezing the model, put a linear layer on the <code>&lt;EOT&gt;</code> state and train everything end-to-end on the fraud labels (binary cross-entropy; lr 1×10<sup>-4</sup>, head ×10; batch 128; up to 3,000 steps; best step chosen by validation AP). The same is done from random init as a control. Finally the fine-tuned scores are <b>rank-blended</b> with the raw XGBoost scores; the blend weight is chosen on validation.</p>
+
+<h2>7.4 Hand-crafted history features (the honest competitor)</h2>
+<p>Ten causal features per transaction, computed from the same customer key: count so far, time since previous 1 and 2 transactions, previous amount, running mean amount, amount ratio, same-amount flag, number of transactions in the last 1 hour / 1 day / 7 days. If a learned model cannot beat these, it is not yet adding value beyond simple feature engineering.</p>
+
+<h2>7.5 The fixed downstream protocol (<code>tfm2/downstream.py</code>)</h2>
+<div class="box"><b class="t">Identical for every feature set</b>
+XGBoost hist on CPU (32 threads), learning rate 0.05, max depth 8, subsample 0.8, colsample 0.8, min_child_weight 5, up to 3,000 rounds, early stopping after 100 rounds without improvement in <b>validation</b> AUPRC. Seeds 0, 1, 2. Report test AP (mean ± s.d.), ROC-AUC, and a 1,000× bootstrap 95% CI of the seed-ensemble AP. Embeddings → PCA-64 fitted on train rows.</div>
+<p><b>Why not tune each feature set separately (as Stage 1 did)?</b> With per-set tuning, differences of ±0.01 AP can come from the search itself rather than from the features. A fixed protocol makes differences attributable to the features. The cost: absolute numbers might rise a little with tuning — listed as a threat to validity.</p>
+
+<h2>7.6 Diagnostics</h2>
+<ul>
+  <li><code>diag_emb.py</code>: PCA with 8 / 16 / 64 components, a logistic-regression <b>linear probe</b> on the full 512-d embedding, results for seen vs unseen customers.</li>
+  <li><code>label_eff.py</code>: <b>label-efficiency curve</b> — train XGBoost on 1%, 3%, 10%, 30%, 100% of training labels. Foundation models are supposed to help most when labels are few.</li>
+  <li><code>uid_probe.py</code>: compare history features built with <code>uid1</code> and <code>uid2</code>.</li>
+</ul>
+
+<h2>7.7 The full Stage-2 pipeline</h2>
+<div class="flow">
+  <div class="st"><b>tfm2/ieee.py</b>raw CSV → mapped / native parquet + split</div><div class="ar">→</div>
+  <div class="st"><b>tfm2/data.py</b>sort by (customer, time), tokenize (fused / delimited / open)</div><div class="ar">→</div>
+  <div class="st"><b>tfm2/pretrain.py</b>causal LM on train-period rows</div><div class="ar">→</div>
+  <div class="st"><b>tfm2/embed.py</b>history embeddings + surprisal</div><div class="ar">→</div>
+  <div class="st"><b>tfm2/downstream.py</b>fixed XGBoost protocol, 3 seeds, CI</div>
+</div>
+</section>
+
+<!-- ============================ CH 8 ============================ -->
+<section class="chapter" id="c8">
+<h1>8. Experiments and results</h1>
+<p>Each section gives the question, the result table and the take-away in one sentence. The research questions (RQ) are those of the report.</p>
+
+<h2>8.1 RQ6 — What does a fixed schema cost? (raw XGBoost, no foundation model)</h2>
+<table>
+<tr><th>View</th><th class="num"># features</th><th class="num">Test AP</th><th class="num">Test ROC-AUC</th></tr>
+<tr><td>mapped 12-field schema (Stage 1)</td><td class="num">12</td><td class="num">0.2017 ± 0.0013</td><td class="num">0.7995</td></tr>
+<tr><td>mapped + history (<code>uid1</code>)</td><td class="num">22</td><td class="num">0.1980 ± 0.0027</td><td class="num">0.8046</td></tr>
+<tr><td>mapped + history (<code>uid2</code>)</td><td class="num">22</td><td class="num"><b>0.2302</b> ± 0.0030</td><td class="num"><b>0.8352</b></td></tr>
+<tr><td><b>native IEEE-CIS columns</b></td><td class="num">45</td><td class="num"><b>0.5339</b> ± 0.0018</td><td class="num"><b>0.9113</b></td></tr>
+<tr><td>native + history (<code>uid1</code> / <code>uid2</code>)</td><td class="num">55</td><td class="num">0.5348 / 0.5343</td><td class="num">0.9140 / 0.9138</td></tr>
+</table>
+<figure><img src="../runs/figures/schema_cost.png" alt="Schema cost"><figcaption>Figure 2. Cost of forcing IEEE-CIS into a fixed schema.</figcaption></figure>
+<div class="box good"><b class="t">Take-away</b>Mapping to the fixed schema loses 62% of the AP before any model is trained. This loss is ~20× larger than the lift Stage 1 got from embeddings (+0.014 AP). A schema-agnostic TFM is a prerequisite, not a convenience.</div>
+
+<h2>8.2 RQ1 — Which grammar gives better representations? (mapped view, K = 15)</h2>
+<table>
+<tr><th>Model</th><th class="num">tok/tx</th><th class="num">val value loss</th><th class="num">emb AP: eot</th><th class="num">mean</th><th class="num">prev</th><th class="num">best raw+emb</th></tr>
+<tr><td>random-init control</td><td class="num">50.5</td><td class="num">—</td><td class="num">0.1168</td><td class="num">0.1123</td><td class="num">0.1223</td><td class="num">0.1766</td></tr>
+<tr><td>fused, 4k steps</td><td class="num">12.0</td><td class="num">0.660</td><td class="num"><b>0.0617</b> (last)</td><td class="num">0.1311</td><td class="num">0.1188</td><td class="num">0.1807</td></tr>
+<tr><td>fused, 1k (epoch-matched)</td><td class="num">12.0</td><td class="num">1.031</td><td class="num">0.1272 (last)</td><td class="num">0.1353</td><td class="num">0.1031</td><td class="num">0.1806</td></tr>
+<tr><td>delimited</td><td class="num">36.2</td><td class="num">1.136</td><td class="num">0.1392</td><td class="num">0.1052</td><td class="num">0.1271</td><td class="num">0.1742</td></tr>
+<tr><td><b>open</b> (proposed)</td><td class="num">50.5</td><td class="num">0.686</td><td class="num">0.1369</td><td class="num">0.1348</td><td class="num"><b>0.1404</b></td><td class="num"><b>0.1836</b></td></tr>
+</table>
+<p class="cap">Raw-feature reference: AP 0.2017. Emb-only = XGBoost on PCA-64 embeddings only.</p>
+
+<h4>Pretraining-seed replicate (seed 1)</h4>
+<table>
+<tr><th>Model</th><th>eot seed 0 / 1 / mean</th><th>mean-pool seed 0 / 1 / mean</th><th>prev seed 0 / 1 / mean</th></tr>
+<tr><td>open</td><td>0.137 / 0.150 / <b>0.143</b></td><td>0.135 / 0.121 / 0.128</td><td>0.140 / 0.139 / 0.140</td></tr>
+<tr><td>fused, 1k</td><td>0.127 / 0.104 / <b>0.116</b></td><td>0.135 / 0.118 / 0.127</td><td>0.103 / 0.138 / 0.121</td></tr>
+</table>
+<div class="box good"><b class="t">Take-aways</b>
+(1) Every trained model beats the random-init control → pretraining learns something real (open eot AUC 0.764 vs 0.704). (2) When epoch-matched, the grammars are statistically tied as representations; the delimited formats add flexibility at no quality cost, but use 3–4× more tokens. (3) The one difference that holds on both seeds: open <code>&lt;EOT&gt;</code> beats fused last-token pooling (+0.027 AP, +23%). (4) Pretraining-seed variance (±0.01–0.02) is larger than XGBoost-seed variance (±0.002–0.005), so single-seed differences below 0.02 should not be over-read.</div>
+<div class="box warn"><b class="t">Negative</b>No raw+embedding set (≤ 0.184) beats raw alone (0.2017) — even random-init embeddings (0.177) give a similar result. Diagnostics: 8 PCA components hurt less (0.194) than 64 (0.184); a linear probe on 512-d reaches 0.112; raw &gt; raw+emb at every label budget from 1% to 100%.</div>
+<figure><img src="../runs/figures/label_efficiency.png" alt="Label efficiency"><figcaption>Figure 3. Label-efficiency curve: raw features vs raw + embeddings at 1–100% of training labels.</figcaption></figure>
+
+<h2>8.3 RQ2 — Which pooling?</h2>
+<p>Delimited: <code>&lt;EOT&gt;</code> clearly best (0.139 vs mean 0.105). Open: all three similar (0.135–0.140). Fused: last token is the worst and <b>collapses</b> under over-training (0.062). Reason: <code>&lt;EOT&gt;</code> is a constant input, so its state holds only context (a learned summary slot); the fused last token’s state is dominated by its own value and by the prediction of the next field. <b>Recommendation: <code>&lt;EOT&gt;</code> or mean pooling, never fused last-token pooling.</b></p>
+
+<h2>8.4 RQ3 — History, velocity and the customer key (open, mapped)</h2>
+<table>
+<tr><th>Model / context</th><th class="num">ctx tokens</th><th class="num">emb eot AP</th><th class="num">emb mean AP</th><th class="num">raw+FM AP</th><th class="num">raw+FM AUC</th></tr>
+<tr><td>open, K=15, <code>uid1</code></td><td class="num">486</td><td class="num">0.1369</td><td class="num">0.1348</td><td class="num">0.1836</td><td class="num">0.7925</td></tr>
+<tr><td>open + velocity, K=0</td><td class="num">58</td><td class="num">0.0892</td><td class="num">0.1341</td><td class="num">0.1720</td><td class="num">0.7846</td></tr>
+<tr><td>open + velocity, K=3</td><td class="num">191</td><td class="num">0.1090</td><td class="num">0.1335</td><td class="num">0.1739</td><td class="num">0.7965</td></tr>
+<tr><td>open + velocity, K=15</td><td class="num">558</td><td class="num">0.1049</td><td class="num">0.1370</td><td class="num">0.1827</td><td class="num">0.7995</td></tr>
+<tr><td>open + velocity, K=15, <b><code>uid2</code></b></td><td class="num">249</td><td class="num">0.1212</td><td class="num">0.1221</td><td class="num">0.1861</td><td class="num"><b>0.8126</b></td></tr>
+<tr><td><i>raw</i></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">0.2017</td><td class="num">0.7995</td></tr>
+<tr><td><i>raw + hand-crafted history (<code>uid2</code>)</i></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num"><b>0.2302</b></td><td class="num"><b>0.8352</b></td></tr>
+</table>
+<div class="box good"><b class="t">Take-aways</b>(1) History helps the <code>&lt;EOT&gt;</code> summary (0.089 → 0.105–0.109 from K=0 to K≥3) but not mean pooling — consistent with <code>&lt;EOT&gt;</code> aggregating context. (2) An explicit velocity field does not improve frozen features. (3) <b>The entity key dominates</b>: with <code>uid1</code> even hand-crafted history is useless (0.198 vs 0.202); with <code>uid2</code> it gives +14% AP. Retraining the FM on <code>uid2</code> sequences lifts raw+FM AUC above raw (0.813 vs 0.800), but AP stays below raw. The TFM literature, including NVIDIA’s blueprint, leaves this choice implicit.</div>
+
+<h2>8.5 RQ4 — Surprisal on the mapped view (negative result)</h2>
+<p>Surprisal alone: open 0.093, delimited 0.118, fused 0.081–0.095 AP; the <b>random-init model scores higher (0.128)</b>, because an untrained model’s NLL is basically a count of present tokens = the missingness pattern, which is predictive in IEEE-CIS. Likely reason: IEEE-CIS labels whole <i>accounts</i> after a chargeback, so fraud is a persistent property of an entity rather than a deviation from its own past. This should be re-tested on data with transaction-level fraud labels.</p>
+
+<h2>8.6 Native schema (45 real columns) — where a schema-agnostic TFM should shine</h2>
+<table>
+<tr><th>Feature set</th><th class="num">fused AP</th><th class="num">open AP</th><th class="num">open AUC</th><th class="num">random-init (open) AP</th></tr>
+<tr><td>emb eot (fused: last token)</td><td class="num">0.2080</td><td class="num">0.3034</td><td class="num">0.8405</td><td class="num">0.1822</td></tr>
+<tr><td>emb mean</td><td class="num"><b>0.4219</b></td><td class="num">0.4080</td><td class="num">0.8736</td><td class="num">0.1641</td></tr>
+<tr><td>per-field surprisal</td><td class="num">0.4253</td><td class="num"><b>0.4670</b></td><td class="num">0.8762</td><td class="num">0.3855</td></tr>
+<tr><td>raw + emb eot</td><td class="num">0.5146</td><td class="num">0.5182</td><td class="num">0.9105</td><td class="num">—</td></tr>
+<tr><td>raw + emb mean</td><td class="num">0.5189</td><td class="num">0.5163</td><td class="num">0.9092</td><td class="num">—</td></tr>
+<tr><td>raw + surprisal</td><td class="num">0.5253</td><td class="num">0.5308</td><td class="num">0.9117</td><td class="num">—</td></tr>
+</table>
+<p class="cap">open: 211 tokens/tx, K = 4; fused: 45 tokens/tx, K = 15. Raw native XGBoost: AP 0.5339 / AUC 0.9113.</p>
+<figure><img src="../runs/figures/native_label_free.png" alt="Native label-free features"><figcaption>Figure 4. Label-free FM features on the native schema vs the random-init control and the supervised raw model.</figcaption></figure>
+<div class="box good"><b class="t">Take-aways</b>(1) Pretraining clearly matters: mean embeddings 0.164 → 0.408 (2.5×), <code>&lt;EOT&gt;</code> 0.182 → 0.303, surprisal 0.386 → 0.467. (2) Label-free surprisal reaches <b>87% of the supervised model</b> — the best frozen representation here, the opposite of the mapped view, because with 45 rich fields “how unusual is each field” carries signal. (3) open beats fused on surprisal (0.467 vs 0.425) and on summary-token pooling (0.303 vs 0.208). (4) Still no raw+FM set beats raw (0.531 vs 0.534): Vesta’s C/D/M columns are already engineered history features.</div>
+
+<h2>8.7 Fine-tuning (mapped view, open + velocity, K=15)</h2>
+<table>
+<tr><th>Initialisation</th><th class="num">best step</th><th class="num">val AP</th><th class="num">test AP</th><th class="num">test AUC</th><th class="num">blend w</th><th class="num">blend AP</th><th class="num">blend AUC</th></tr>
+<tr><td>random</td><td class="num">3,000</td><td class="num">0.151</td><td class="num">0.120</td><td class="num">0.763</td><td class="num">0.00</td><td class="num">0.2005</td><td class="num">0.797</td></tr>
+<tr><td><b>pretrained</b></td><td class="num">2,500</td><td class="num"><b>0.171</b></td><td class="num"><b>0.134</b></td><td class="num"><b>0.775</b></td><td class="num">0.35</td><td class="num">0.1977</td><td class="num"><b>0.809</b></td></tr>
+</table>
+<p>Pretraining improves fine-tuning (+0.014 test AP, +0.020 val AP, +0.012 AUC). Caveat: the random-init run was still improving at its last step. Only the pretrained model gets weight in the blend, raising AUC by +0.011 over raw at unchanged AP. The fine-tuned transformer alone is still far below trees on raw features.</p>
+
+<h2>8.8 RQ5 — Transfer from the multi-table corpus</h2>
+<table>
+<tr><th>Model (all share the corpus tokenizer)</th><th class="num">IEEE steps</th><th class="num">val value loss</th><th class="num">emb eot</th><th class="num">emb mean</th><th class="num">nll</th><th class="num">best raw+FM</th></tr>
+<tr><td>corpus model, zero-shot</td><td class="num">0</td><td class="num">9.71</td><td class="num">0.102</td><td class="num">0.124</td><td class="num">0.117</td><td class="num">0.192</td></tr>
+<tr><td>scratch</td><td class="num">1,000</td><td class="num">0.718</td><td class="num">0.139</td><td class="num">0.141</td><td class="num">0.119</td><td class="num">0.191</td></tr>
+<tr><td><b>corpus-initialised</b></td><td class="num">1,000</td><td class="num"><b>0.643</b></td><td class="num">0.122</td><td class="num">0.107</td><td class="num">0.103</td><td class="num">0.166</td></tr>
+<tr><td>reference: in-domain only, own tokenizer</td><td class="num">4,000</td><td class="num">0.632</td><td class="num">0.105</td><td class="num">0.137</td><td class="num">0.093</td><td class="num">0.183</td></tr>
+</table>
+<div class="box warn"><b class="t">Take-aways</b>(1) <b>Zero-shot does not work yet</b>: on the unseen schema the corpus model is worse than uniform guessing (9.7 nats vs ln|V| = 8.5) and its features are at random-init level. (2) <b>Transfer is real in the LM objective</b>: 1,000 IEEE steps from the corpus model reach value loss 0.643, almost the 0.632 of a model trained 4× longer → ≈4× compute efficiency. (3) <b>…but it does not reach downstream frozen features.</b> Lower LM loss ≠ more fraud-relevant summary. Transfer should be measured with fine-tuning and data-efficiency curves.</div>
+</section>
+
+<!-- ============================ CH 9 ============================ -->
+<section class="chapter" id="c9">
+<h1>9. Honest assessment: is it really schema-agnostic? are the embeddings good?</h1>
+
+<h2>9.1 Is the final model schema-agnostic?</h2>
+<p><b>In its input format: yes.</b> The open tokenizer can encode any table — any number and order of columns, missing values, and column names it has never seen (split into shared words, unknown words hashed). V1 silently dropped 10 of 12 IEEE fields; V2 drops none.</p>
+<p><b>In understanding: not yet.</b></p>
+<ul>
+  <li>Zero-shot, the corpus-pretrained model is no better than an untrained model on IEEE-CIS (value loss 9.7, worse than uniform).</li>
+  <li>Shared words help only when two tables use the same word. Synonyms (<code>amt</code> vs <code>TransactionAmt</code>) are not linked yet.</li>
+  <li>All strong results come from pretraining on the same table (in-domain).</li>
+</ul>
+
+<h2>9.2 Do the embeddings capture each customer’s behaviour well enough for downstream tasks?</h2>
+<ul>
+  <li><b>They contain real information:</b> always above the random-init control; on the native schema surprisal reaches 87% of supervised AP without labels; pretraining helps fine-tuning.</li>
+  <li><b>They are not better than the raw data:</b> no frozen or fine-tuned FM feature beats XGBoost on raw columns; adding them does not help AP (≈ +0.01 AUC at best). On the mapped view embeddings reach 0.14 vs 0.20 for raw.</li>
+  <li><b>Per-customer understanding is limited:</b> history only modestly improves <code>&lt;EOT&gt;</code>; it depends strongly on the customer key.</li>
+  <li><b>Only one downstream task</b> (fraud on IEEE-CIS) has been tested, so “easily usable for many downstream tasks” is not demonstrated yet.</li>
+</ul>
+
+<h2>9.3 What you can claim at Stage 2</h2>
+<div class="box good">
+<ol style="margin:0">
+<li>A working schema-agnostic input representation (open delimited grammar) with a reproducible, leakage-free evaluation pipeline.</li>
+<li>A quantitative argument for schema-agnostic TFMs: −62% AP from fixed-schema mapping.</li>
+<li><code>&lt;EOT&gt;</code> is a better summary than NVIDIA’s last-token pooling (two seeds; robust to over-training).</li>
+<li>The entity key is a first-class design variable for sequential TFMs.</li>
+<li>Pretraining matters (vs random control) and transfers in the LM objective (≈4× compute efficiency), and label-free surprisal is strong on the native schema.</li>
+<li>A self-audit that retracted a flawed earlier result.</li>
+</ol></div>
+
+<h2>9.4 Threats to validity (say them yourself)</h2>
+<ul>
+  <li>One benchmark (IEEE-CIS) with account-level labels.</li>
+  <li>One model size (26–28M); one pretraining seed for most configurations (two for the key comparison).</li>
+  <li>Fixed, untuned XGBoost settings (deliberate, for comparability).</li>
+  <li>Native view uses 45 of 434 columns (V-features excluded).</li>
+  <li>IEEE-CIS data from a public mirror, checked by row counts, fraud rates and identical split sizes.</li>
+</ul>
+</section>
+
+<!-- ============================ CH 10 ============================ -->
+<section class="chapter" id="c10">
+<h1>10. Future work (roadmap for the rest of the thesis)</h1>
+<p>Ordered by expected value. Each item has a hypothesis and an experiment that could prove it wrong.</p>
+<table>
+<tr><th>#</th><th>Direction</th><th>Hypothesis / test</th></tr>
+<tr><td>0</td><td>Entity-aware sequences</td><td>Learn/search the key; feed parallel histories (card, device, e-mail). Test: AP vs key choice.</td></tr>
+<tr><td>1</td><td><b>Native-schema TFM as the main track</b></td><td>Open TFM on all 434 IEEE columns vs raw XGBoost vs fused. Needs a <b>hierarchical TFM</b>: a field encoder → one vector per field (or per transaction) → transaction-level causal decoder. Also fixes the 3–4× token cost.</td></tr>
+<tr><td>2</td><td>Surprisal as a contribution</td><td>Per-segment calibration; field-level fraud explanations (“this amount was 7 nats more surprising than usual”); fully unsupervised fraud score.</td></tr>
+<tr><td>3</td><td>Real transfer corpus</td><td>Replace OpenML tables with transaction data having customer keys (TabFormer 24M, Sparkov, full PaySim, Czech PKDD’99, AMLworld). Measure transfer as a data-efficiency curve.</td></tr>
+<tr><td>4</td><td>Semantic field names (Level 5)</td><td>Replace <code>&lt;F:word&gt;</code> by a frozen sentence-encoder embedding of the column name (as in CARTE / TP-BERTa). Test by renaming columns at test time (synonyms, abbreviations, other languages).</td></tr>
+<tr><td>5</td><td>Order / missingness robustness (Levels 2–3)</td><td>Train with random field order (still causal). Test on permuted / field-dropped data. Bonus: the model becomes an any-order imputer.</td></tr>
+<tr><td>6</td><td>Time-aware positions</td><td>Continuous-time RoPE (rotate by elapsed seconds). Test on high-velocity customers.</td></tr>
+<tr><td>7</td><td>Contrastive objective</td><td>CLM + CoLES-style InfoNCE over sub-sequences of a customer, to make embeddings linearly separable. Test: linear probe and emb-only AP.</td></tr>
+<tr><td>8</td><td>Scaling study</td><td>6M → 26M → 100M params × 0.1B → 1B tokens; does downstream AP follow a trend?</td></tr>
+<tr><td>9</td><td>Generation quality</td><td>The same model generates synthetic transactions: fidelity (KS/TV), privacy (distance to closest record), utility (train-on-synthetic, test-on-real) vs CTGAN / TabDDPM.</td></tr>
+</table>
+<div class="box"><b class="t">If asked “what will you do next, concretely?”</b>
+“Three things: (1) a hierarchical, native-schema TFM on all 434 IEEE columns, because that is where schema-agnosticism matters; (2) semantic column-name embeddings plus a rename test, to move from shared words to real meaning; (3) a proper transaction corpus and fine-tuning-based transfer curves, because frozen features hid the transfer we see in the LM loss.”</div>
+</section>
+
+<!-- ============================ CH 11 ============================ -->
+<section class="chapter" id="c11">
+<h1>11. How to present this in 30 minutes</h1>
+<p>Plan: ~16 slides, 25 minutes of talk, 5 minutes buffer for interruptions. One message per slide. Put the numbers on the slides; say the meaning.</p>
+
+<div class="slide"><div class="h"><span>1. Title</span><span class="tm">0:00–0:30</span></div><p>“Towards a schema-agnostic Transaction Foundation Model — Stage 2.” Name, guide, date.</p></div>
+<div class="slide"><div class="h"><span>2. Problem and motivation</span><span class="tm">0:30–2:30</span></div><p>Banks have many tables with different columns. Foundation models need one input language. NVIDIA’s TFM uses a fixed 12-field grammar → every new source must be hand-mapped. Goal: one model that reads any table as it is. Show the three formats as coloured token strips.</p></div>
+<div class="slide"><div class="h"><span>3. Recap of Stage 1</span><span class="tm">2:30–4:00</span></div><p>Reproduced NVIDIA TFM, adapted to IEEE-CIS (proxy keys, 12-field mapping, chronological split). Table: raw 0.1657 / emb 0.1471 / combined 0.1797 AP. Identified five weaknesses; chose Direction 5 (delimited native tabular LM).</p></div>
+<div class="slide"><div class="h"><span>4. Research questions</span><span class="tm">4:00–5:00</span></div><p>RQ1 grammar, RQ2 pooling, RQ3 history &amp; key, RQ4 surprisal, RQ5 transfer, RQ6 cost of fixed schema. One line each.</p></div>
+<div class="slide"><div class="h"><span>5. Audit of the V1 prototype</span><span class="tm">5:00–7:00</span></div><p>Wrong dataset, all-zero labels replaced by fake ones, contamination, unseen-field bug, trivial <code>&lt;EOF&gt;</code> metric. “I retracted Experiment 5 and rebuilt the pipeline with controls.” Keep it factual and short — it shows rigour.</p></div>
+<div class="slide"><div class="h"><span>6. Method: open delimited tokenizer</span><span class="tm">7:00–9:00</span></div><p>Field names as shared words, numbers as quantile + magnitude, categories as words or hashed buckets, missing omitted, <code>&lt;EOF&gt;</code>/<code>&lt;EOT&gt;</code>. Show the example token strip.</p></div>
+<div class="slide"><div class="h"><span>7. Method: model, training, using it</span><span class="tm">9:00–10:30</span></div><p>26.6M Llama-style causal decoder; customer-ordered windows; train-period only. Embedding = history of K transactions → eot/mean/prev; surprisal per field; fine-tuning.</p></div>
+<div class="slide"><div class="h"><span>8. Evaluation protocol</span><span class="tm">10:30–11:30</span></div><p>Real IEEE-CIS, Stage-1 split, fixed XGBoost, 3 seeds, bootstrap CI, raw baseline, hand-crafted history, random-init control. “Every number follows this protocol.”</p></div>
+<div class="slide"><div class="h"><span>9. Result 1: cost of a fixed schema</span><span class="tm">11:30–13:30</span></div><p>Figure 2. 0.534 → 0.202 (−62%). <b>Key slide</b>: this is why the thesis exists.</p></div>
+<div class="slide"><div class="h"><span>10. Result 2: grammar and pooling</span><span class="tm">13:30–16:00</span></div><p>Table 8.2 (condensed). Pretraining beats random; grammars tied when epoch-matched; <code>&lt;EOT&gt;</code> beats last-token on two seeds; last-token collapse under over-training.</p></div>
+<div class="slide"><div class="h"><span>11. Result 3: history and the entity key</span><span class="tm">16:00–18:00</span></div><p>uid1 vs uid2: 0.198 → 0.230 with the same features. History helps <code>&lt;EOT&gt;</code>. “The key decides whether history helps at all.”</p></div>
+<div class="slide"><div class="h"><span>12. Result 4: native schema</span><span class="tm">18:00–20:30</span></div><p>Figure 4. Surprisal 0.467 = 87% of supervised; pretraining 1.2–2.5× over random; open &gt; fused on surprisal and summary token.</p></div>
+<div class="slide"><div class="h"><span>13. Result 5: fine-tuning and transfer</span><span class="tm">20:30–22:30</span></div><p>Pretrained fine-tuning &gt; random (+0.014 AP); blend +0.011 AUC. Corpus init: ≈4× in-domain compute efficiency in LM loss, but zero-shot fails and frozen features don’t improve.</p></div>
+<div class="slide"><div class="h"><span>14. Honest negatives and threats</span><span class="tm">22:30–24:00</span></div><p>No FM feature beats raw XGBoost; Stage-1 lift doesn’t reproduce under a fixed protocol; one benchmark; one size. Say these before the panel does.</p></div>
+<div class="slide"><div class="h"><span>15. Roadmap</span><span class="tm">24:00–25:30</span></div><p>Top 3: hierarchical native-schema TFM on 434 columns; semantic field names + rename test; real transaction corpus with fine-tuning transfer curves. Then robustness, time-aware RoPE, contrastive, scaling, generation.</p></div>
+<div class="slide"><div class="h"><span>16. Summary / contributions</span><span class="tm">25:30–26:30</span></div><p>Five bullets from Section 9.3. End with: “Stage 2 turned an unverified prototype into a measured baseline; the remaining gap is understanding new schemas, and the roadmap targets it.”</p></div>
+<div class="slide"><div class="h"><span>Buffer / questions</span><span class="tm">26:30–30:00</span></div><p>Keep backup slides: full RQ1 table, label-efficiency figure, per-class loss table, pretraining loss figure, V1 audit evidence, corpus composition, tokenizer details.</p></div>
+
+<h3>Delivery tips</h3>
+<ul>
+  <li>Open with the problem, not the architecture. The panel must know <i>why</i> before <i>how</i>.</li>
+  <li>For every result slide: question → number → one-sentence meaning.</li>
+  <li>Use the same colours as the figures (blue = proposed/open, orange = fused/baseline, green = control or reference).</li>
+  <li>Mention the retraction yourself on slide 5; never let the panel discover it.</li>
+  <li>When showing negatives, immediately link each one to a roadmap item.</li>
+  <li>Rehearse twice with a timer; cut slide 7 detail first if you run long.</li>
+</ul>
+</section>
+
+<!-- ============================ CH 12 ============================ -->
+<section class="chapter qs" id="c12">
+<h1>12. Probable viva questions with model answers</h1>
+
+<h3>Motivation and positioning</h3>
+<div class="q"><div class="qq">What exactly does “schema-agnostic” mean in your work?</div><div class="aa">The model reads a transaction table without first mapping it to a fixed set of columns: any number of fields, any order, missing fields omitted, and unseen column names encoded through shared word pieces and hashed buckets. Understanding synonyms and zero-shot use on new tables are the next levels, not yet achieved.</div></div>
+<div class="q"><div class="qq">Why not just map every dataset to NVIDIA’s 12-field schema?</div><div class="aa">Because it destroys information. On IEEE-CIS the mapping lowers the best achievable AP from 0.534 to 0.202 (−62%) before any model is trained. That loss is far larger than any gain embeddings have shown.</div></div>
+<div class="q"><div class="qq">How is this different from existing tabular foundation models like TabPFN, CARTE or TP-BERTa?</div><div class="aa">TabPFN does in-context classification on small tables and is not a sequence model over customer histories. CARTE (graph attention) and TP-BERTa (a RoBERTa-style encoder) embed column names semantically, but they encode single rows with non-causal encoders. My model is a causal generative model over <i>sequences</i> of transactions of a customer, so it gives history-conditioned embeddings, surprisal and generation. CARTE-style name embeddings are planned for semantic field identity.</div></div>
+<div class="q"><div class="qq">Why a decoder (GPT-style) rather than an encoder (BERT-style)?</div><div class="aa">It is a thesis rule and has three reasons: (1) no future leakage in chronological evaluation; (2) it is a proper generative model, so we get probabilities (surprisal) and can generate synthetic data; (3) it matches NVIDIA’s TFM, so the comparison is fair.</div></div>
+
+<h3>Audit</h3>
+<div class="q"><div class="qq">What went wrong in Experiment 5 and how did you find it?</div><div class="aa">The raw IEEE files were missing, so a fallback loaded the ULB credit-card table instead. Its labels came as text '0'/'1', the code compared with the number 1, so all frauds became 0; another fallback then labelled the first 3% of rows as fraud. The table was also in the pretraining corpus. I found it by re-deriving every number before scaling up: inspecting the parquet columns, label counts and the tokenizer’s field coverage.</div></div>
+<div class="q"><div class="qq">Why is 100% &lt;EOF&gt; accuracy not evidence of learning?</div><div class="aa">In V1 every value is exactly one token, so &lt;EOF&gt; always appears at a fixed position after the field token; it is predictable by counting. In V2 values are multi-token, so &lt;EOF&gt; is a real decision, and I report value-token loss instead.</div></div>
+<div class="q"><div class="qq">Are your Stage-1 results affected by the audit?</div><div class="aa">No. Stage 1 used the NVIDIA pipeline on the correct data. The only change is interpretation: its +8.5% (IEEE) / +14.5% (TabFormer) AP lift used per-feature-set hyper-parameter search; under one fixed protocol the lift does not reproduce.</div></div>
+
+<h3>Tokenizer</h3>
+<div class="q"><div class="qq">Why split column names into words?</div><div class="aa">So that different tables share tokens: “Merchant City” and “city” both produce &lt;F:city&gt;. Closed per-column tokens (V1) can never transfer. Unknown words go to 256 hashed buckets so they remain distinguishable.</div></div>
+<div class="q"><div class="qq">Why encode numbers with both quantile and magnitude tokens?</div><div class="aa">Quantile gives the rank inside the column (“large for this table”); magnitude (exponent + two digits) gives the absolute value, comparable across tables and needing no fitting. Together they cover both relative and absolute meaning.</div></div>
+<div class="q"><div class="qq">Why omit missing values instead of writing &lt;NULL&gt;?</div><div class="aa">It keeps sequences variable-length and avoids padding tokens, as required by the thesis rules. Missingness is still visible to the model, because the field simply isn’t there.</div></div>
+<div class="q"><div class="qq">Your open format uses 4× more tokens. Isn’t that a big cost?</div><div class="aa">Yes — it is the main cost of the grammar: 50 vs 12 tokens on the mapped view, 211 vs 45 on the native view. The planned hierarchical model (field encoder → one vector per field/transaction → transaction-level decoder) addresses it.</div></div>
+<div class="q"><div class="qq">How do you handle high-cardinality categories like card numbers?</div><div class="aa">Frequent words get their own tokens; everything else goes to 2,048 stable-hash buckets. Collisions are possible, but identity (same value → same bucket) is preserved, which is what “same merchant as last time” needs. ID-like text columns are dropped from the corpus.</div></div>
+
+<h3>Model and training</h3>
+<div class="q"><div class="qq">Why 26.6M parameters?</div><div class="aa">To match the ~29M NVIDIA baseline, so that differences come from the grammar, not the size. A scaling study is on the roadmap.</div></div>
+<div class="q"><div class="qq">Why report value-token loss instead of total loss?</div><div class="aa">Field and delimiter tokens are determined by the schema and drop to ≈0 nats within 500 steps. Different grammars have different shares of such easy tokens, so total loss is not comparable. Value tokens carry all the information.</div></div>
+<div class="q"><div class="qq">Why did you train a fused model for 1k steps as well as 4k?</div><div class="aa">At equal steps the fused model (12 tokens/tx) sees its data ~46 times and memorises it (train 0.069 vs val 0.660). The 1k-step model is epoch-matched to the open model (~11 epochs), which is the fair comparison.</div></div>
+<div class="q"><div class="qq">How do you prevent leakage?</div><div class="aa">Chronological split; pretraining only on train-period rows; causal attention, so an embedding uses only its own and past transactions; PCA and tokenizer statistics fitted on train rows; labels used only by the downstream classifier; IEEE-CIS excluded from the corpus.</div></div>
+
+<h3>Results</h3>
+<div class="q"><div class="qq">Your embeddings never beat raw XGBoost. Then what is the contribution?</div><div class="aa">(1) The cost of fixed schemas (−62%); (2) a schema-agnostic grammar that matches the fused one in quality and gives a better summary token; (3) the entity-key finding; (4) strong label-free surprisal on the native schema (87% of supervised); (5) a rigorous protocol that corrected earlier over-claims. Trees beating deep models on raw tabular features is a known result (Grinsztajn et al., 2022); the open question is the transfer and low-label regime.</div></div>
+<div class="q"><div class="qq">Why do random-init embeddings already get AP 0.12?</div><div class="aa">A random network is still a deterministic function of the input tokens, so its features re-encode the raw fields. That is why the random control is essential: the right comparison for pretraining is “trained vs random”, not “trained vs nothing”.</div></div>
+<div class="q"><div class="qq">Why does the &lt;EOT&gt; token work better than the last token?</div><div class="aa">&lt;EOT&gt; is the same input every time, so its hidden state carries only context — a learned summary slot. The fused last token’s state is dominated by its own value and by predicting the next field; it collapses when the model over-trains (AP 0.062).</div></div>
+<div class="q"><div class="qq">Why does uid2 work so much better than uid1?</div><div class="aa"><i>day − D1</i> is the account’s start date, constant for one real account, so uid2 separates accounts that uid1 merges. Good history features need sequences of one real entity. With uid1 even hand-crafted history gives nothing (0.198 vs 0.202); with uid2 it gives 0.230.</div></div>
+<div class="q"><div class="qq">Why is surprisal weak on the mapped view but strong on the native view?</div><div class="aa">With 12 coarse fields there is little to be surprised about, and the untrained model’s “surprisal” mostly encodes missingness. With 45 rich fields (C-counts, D-time-deltas, M-flags, device), per-field unusualness carries real signal: 0.467 vs 0.386 for random.</div></div>
+<div class="q"><div class="qq">Isn’t 0.467 just missingness again?</div><div class="aa">Partly — the random model already reaches 0.386 from missingness. Pretraining adds +0.08 AP on top, and the mean embeddings go from 0.164 to 0.408, so the trained model learns much more than missingness.</div></div>
+<div class="q"><div class="qq">Why does lower LM loss after corpus pretraining not give better embeddings?</div><div class="aa">The LM objective rewards predicting values well; fraud needs the summary to separate fraud from normal. These are related but not the same. This decoupling is a finding: transfer should be measured with fine-tuning and data-efficiency curves, not only frozen features.</div></div>
+<div class="q"><div class="qq">Why does zero-shot fail?</div><div class="aa">The corpus is 23 mostly cross-sectional tables, not customer transaction streams, and the model has never seen IEEE’s field names in that order. Shared words alone cannot bridge different vocabularies. A real transaction corpus and semantic name embeddings are planned.</div></div>
+<div class="q"><div class="qq">How significant are your differences?</div><div class="aa">XGBoost-seed s.d. is 0.002–0.005 AP, but pretraining-seed variance is 0.01–0.02. So I only claim differences that hold across pretraining seeds (the &lt;EOT&gt; vs last-token result) or that are large (−62%, uid2 +14%, native 2.5×). Bootstrap CIs are in <code>runs/RESULTS.md</code>.</div></div>
+
+<h3>Protocol</h3>
+<div class="q"><div class="qq">Why a fixed XGBoost configuration instead of tuning?</div><div class="aa">Per-set tuning can create ±0.01 AP differences from the search alone. With one fixed configuration differences are attributable to features. Tuning may raise absolute numbers; that is listed as a threat to validity.</div></div>
+<div class="q"><div class="qq">Why AP as the primary metric?</div><div class="aa">Fraud is 3.5% of the data; ROC-AUC looks good even when the top of the list is noisy. AP measures precision across recall levels, which is what an investigation team experiences.</div></div>
+<div class="q"><div class="qq">Why PCA to 64 dimensions?</div><div class="aa">To follow the Stage-1 protocol. Diagnostics show 8 components lose less AP than 64 when combined with raw (0.194 vs 0.184), so tree models struggle with many dense, correlated features.</div></div>
+
+<h3>Future work</h3>
+<div class="q"><div class="qq">What is the single most important next experiment?</div><div class="aa">A hierarchical native-schema TFM on all 434 IEEE columns compared with raw XGBoost and the fused grammar, because that is where schema-agnostic modelling matters most and where token length currently blocks us.</div></div>
+<div class="q"><div class="qq">How will you handle synonyms in column names?</div><div class="aa">Replace word-lookup field tokens with a frozen sentence-encoder embedding of the column name projected into the model width, and test robustness by renaming IEEE columns at test time (synonyms, abbreviations, another language).</div></div>
+<div class="q"><div class="qq">Could this model detect fraud with no labels at all?</div><div class="aa">Surprisal is a candidate unsupervised score: on the native view it is already strong as a feature. Using it directly as a ranking score, calibrated per segment, is on the roadmap, together with field-level explanations.</div></div>
+<div class="q"><div class="qq">What would make you conclude the approach does not work?</div><div class="aa">If, with a proper transaction corpus, fine-tuning-based transfer curves showed no benefit over scratch at any label or data budget, and the native-schema hierarchical model stayed below raw XGBoost even at low labels, then the schema-agnostic TFM would not offer value for fraud detection on these benchmarks.</div></div>
+<div class="q"><div class="qq">How did you use AI assistants, and how do you guarantee correctness?</div><div class="aa">AI agents helped write code. Correctness is checked by unit tests (tokenizer), re-deriving every reported number from raw files, controls (random init, raw features), fixed seeds and logs committed to the repository. The audit of V1 is an example of that verification.</div></div>
+</section>
+
+<!-- ============================ APPENDIX ============================ -->
+<section class="chapter" id="c13">
+<h1>Appendix</h1>
+
+<h2>A.1 Glossary</h2>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>AP / AUPRC</td><td>Average precision; area under the precision–recall curve. Random ≈ fraud rate.</td></tr>
+<tr><td>ROC-AUC</td><td>Probability a random fraud is ranked above a random non-fraud.</td></tr>
+<tr><td>Causal LM</td><td>Model trained to predict the next token from previous tokens only.</td></tr>
+<tr><td>&lt;BOS&gt; / &lt;EOF&gt; / &lt;EOT&gt;</td><td>Begin of sequence / end of field / end of transaction.</td></tr>
+<tr><td>Fused / delimited / open</td><td>The three grammars (Chapter 5).</td></tr>
+<tr><td>Mapped / native view</td><td>IEEE-CIS forced into 12 TabFormer fields / 45 original columns.</td></tr>
+<tr><td>uid1 / uid2</td><td>Stage-1 customer proxy / account-level key card1 + addr1 + (day − D1).</td></tr>
+<tr><td>K</td><td>Number of previous transactions of the customer in the embedding context.</td></tr>
+<tr><td>eot / mean / prev pooling</td><td>Final token / mean over the transaction / token before the final one.</td></tr>
+<tr><td>Surprisal (nll)</td><td>−log p(field value | past); per-field unusualness.</td></tr>
+<tr><td>Random-init control</td><td>Same model, never trained; tests whether pretraining matters.</td></tr>
+<tr><td>Epoch-matched</td><td>Two models see their data the same number of times.</td></tr>
+<tr><td>Value-token loss</td><td>Cross-entropy on value tokens only; the comparable LM metric.</td></tr>
+<tr><td>Zero-shot</td><td>Using the pretrained model on a new table without training on it.</td></tr>
+</table>
+
+<h2>A.2 Numbers cheat-sheet</h2>
+<table>
+<tr><th>Quantity</th><th>Value</th></tr>
+<tr><td>IEEE-CIS rows / fraud</td><td>590,540 / 3.50%; split 472,006 / 56,949 / 61,585</td></tr>
+<tr><td>Raw AP mapped / native</td><td>0.2017 / 0.5339 (AUC 0.7995 / 0.9113)</td></tr>
+<tr><td>Hand-crafted history AP uid1 / uid2 (mapped)</td><td>0.1980 / 0.2302</td></tr>
+<tr><td>Emb-only AP, mapped (open eot / mean / prev)</td><td>0.137 / 0.135 / 0.140; random 0.117 / 0.112 / 0.122</td></tr>
+<tr><td>Two-seed mean eot: open vs fused last token</td><td>0.143 vs 0.116 (+23%)</td></tr>
+<tr><td>Fused last-token collapse</td><td>0.062 (4k steps)</td></tr>
+<tr><td>Native: surprisal / mean / eot (open)</td><td>0.467 / 0.408 / 0.303; random 0.386 / 0.164 / 0.182</td></tr>
+<tr><td>Fine-tuning test AP pretrained vs random</td><td>0.134 vs 0.120; blend AUC 0.809</td></tr>
+<tr><td>Transfer value loss: corpus-init vs scratch (1k)</td><td>0.643 vs 0.718; 4k in-domain 0.632; zero-shot 9.71</td></tr>
+<tr><td>Model</td><td>26.6M params, d 512, 8 layers, 8 heads, 4k steps × 64 × 1,024</td></tr>
+<tr><td>Corpus</td><td>23 tables + 400k PaySim, 87.3M tokens</td></tr>
+</table>
+
+<h2>A.3 Where everything is</h2>
+<table>
+<tr><th>Path</th><th>Content</th></tr>
+<tr><td><code>THESIS_STAGE2_REPORT.md</code></td><td>Main research report (technical version of this guide)</td></tr>
+<tr><td><code>experiments/EXPERIMENT_LOG.md</code></td><td>Experiments 0–14 (Exp-5 retracted, Exp-6 audit)</td></tr>
+<tr><td><code>runs/RESULTS.md</code></td><td>All result tables, auto-generated</td></tr>
+<tr><td><code>runs/results/*.json</code>, <code>runs/logs/*.log</code></td><td>Raw results and logs of every run</td></tr>
+<tr><td><code>runs/figures/</code></td><td>Figures used here</td></tr>
+<tr><td><code>tfm2/</code></td><td>All Stage-2 code</td></tr>
+<tr><td><code>experiments/</code>, <code>scripts/</code></td><td>V1 code, kept unchanged for the record</td></tr>
+<tr><td><code>THESIS_BASELINE_ANALYSIS.md</code>, <code>AGENT_HANDOFF.md</code></td><td>Stage-1 / V1 history</td></tr>
+<tr><td>Git branch <code>stage2-v2</code></td><td>Everything above, on GitHub</td></tr>
+</table>
+
+<h2>A.4 Reproduce the main results</h2>
+<pre>python -m tfm2.ieee                                              # raw IEEE-CIS -> mapped/native parquet
+python -m tfm2.audit_v1                                          # V1 audit
+python -m tfm2.downstream --view mapped --name baseline_mapped   # raw baselines
+python -m tfm2.data ieee --view mapped --fmt open --dt --out runs/data/ieee_open_dt
+python -m tfm2.pretrain --data runs/data/ieee_open_dt --out runs/models/ieee_open_dt --steps 4000
+bash tfm2/run_eval.sh ieee_open_dt ieee_open_dt 15 mapped eot,mean,prev
+python -m tfm2.data corpus --fmt open --dt --out runs/data/corpus_open_dt
+python -m tfm2.report                                            # RESULTS.md + figures
+python -m tfm2.test_tokenizer                                    # unit tests</pre>
+</section>
+
+</body>
+</html>

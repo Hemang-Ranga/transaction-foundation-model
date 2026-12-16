@@ -6,7 +6,8 @@ This repository contains **Hemang Ranga's M.Tech Thesis** building on NVIDIA's T
 1. **`THESIS_STAGE2_REPORT.md`** — Stage-2 research report: V1 audit (Exp-5 retracted), V2 method, controlled experiments on real IEEE-CIS, roadmap.
 2. **`experiments/EXPERIMENT_LOG.md`** — Experiments 0–8+ (Exp-5 retracted; Exp-6 = audit).
 3. **`runs/RESULTS.md`** — auto-generated tables from `runs/results/*.json` (`python -m tfm2.report`).
-4. `AGENT_HANDOFF.md`, `THESIS_BASELINE_ANALYSIS.md` — Stage-1 / V1 history (pre-Stage-2; partially superseded).
+4. **`docs/STAGE2_EXPLAINED.pdf`** — plain-language companion guide (theory, past-work recap, results, 30-min talk plan, viva Q&A); source `docs/STAGE2_EXPLAINED.html` (render with headless Chrome `--print-to-pdf`).
+5. `AGENT_HANDOFF.md`, `THESIS_BASELINE_ANALYSIS.md` — Stage-1 / V1 history (pre-Stage-2; partially superseded).
 
 ## Current Status (Stage 2, Dec 2026)
 - **V2 code = `tfm2/`** (V1 code in `experiments/`, `scripts/` kept unchanged for the record):
