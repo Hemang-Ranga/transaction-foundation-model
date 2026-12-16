@@ -1,0 +1,26 @@
+{
+ "table": "ieee",
+ "rows": 590540,
+ "tokens": 29841513,
+ "tokens_per_row": 50.53258543028414,
+ "cols": [
+  "Year",
+  "Month",
+  "Day",
+  "Hour",
+  "Time",
+  "Amount",
+  "Use Chip",
+  "Merchant Name",
+  "Merchant City",
+  "Merchant State",
+  "Zip",
+  "MCC"
+ ],
+ "view": "mapped",
+ "fmt": "open",
+ "dt": false,
+ "vocab": 2448,
+ "train_rows": 472006
+}
+EXIT=0

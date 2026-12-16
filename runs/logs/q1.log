@@ -1,0 +1,76 @@
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/data1/users/usr1-gstd/TFM/transaction-foundation-model/tfm2/pretrain.py", line 129, in <module>
+    train(ap.parse_args())
+  File "/data1/users/usr1-gstd/TFM/transaction-foundation-model/tfm2/pretrain.py", line 77, in train
+    sched = torch.optim.lr_scheduler.LambdaLR(
+  File "/data1/users/usr1-gstd/TFM/venv/lib/python3.10/site-packages/torch/optim/lr_scheduler.py", line 395, in __init__
+    super().__init__(optimizer, last_epoch)
+  File "/data1/users/usr1-gstd/TFM/venv/lib/python3.10/site-packages/torch/optim/lr_scheduler.py", line 174, in __init__
+    self._initial_step()
+  File "/data1/users/usr1-gstd/TFM/venv/lib/python3.10/site-packages/torch/optim/lr_scheduler.py", line 180, in _initial_step
+    self.step()
+  File "/data1/users/usr1-gstd/TFM/venv/lib/python3.10/site-packages/torch/optim/lr_scheduler.py", line 282, in step
+    self._update_lr(epoch)
+  File "/data1/users/usr1-gstd/TFM/venv/lib/python3.10/site-packages/torch/optim/lr_scheduler.py", line 288, in _update_lr
+    values = self.get_lr()
+  File "/data1/users/usr1-gstd/TFM/venv/lib/python3.10/site-packages/torch/optim/lr_scheduler.py", line 464, in get_lr
+    return [
+  File "/data1/users/usr1-gstd/TFM/venv/lib/python3.10/site-packages/torch/optim/lr_scheduler.py", line 465, in <listcomp>
+    base_lr * lmbda(self.last_epoch)
+  File "/data1/users/usr1-gstd/TFM/transaction-foundation-model/tfm2/pretrain.py", line 78, in <lambda>
+    opt, lambda s: min(1, (s + 1) / warm) * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * min(1, s / args.steps)))))
+ZeroDivisionError: division by zero
+saved runs/emb/ieee_open_h15 mean ctx tokens 485.79591390930335
+Terminated
+saved runs/emb/ieee_delim_h15 mean ctx tokens 348.5495732719206
+emb:eot                      d=  64  AP 0.1392±0.0035  AUC 0.7332±0.0035
+raw+emb:eot                  d=  76  AP 0.1742±0.0094  AUC 0.7837±0.0040
+emb:mean                     d=  64  AP 0.1052±0.0035  AUC 0.7528±0.0005
+raw+emb:mean                 d=  76  AP 0.1529±0.0034  AUC 0.7935±0.0013
+emb:prev                     d=  64  AP 0.1271±0.0028  AUC 0.7436±0.0023
+raw+emb:prev                 d=  76  AP 0.1599±0.0009  AUC 0.7804±0.0009
+nll                          d=  14  AP 0.1182±0.0035  AUC 0.7419±0.0015
+raw+nll                      d=  26  AP 0.1805±0.0013  AUC 0.7987±0.0004
+raw+nll+emb:eot              d=  90  AP 0.1840±0.0047  AUC 0.7894±0.0014
+saved runs/emb/ieee_fused_h15 mean ctx tokens 116.62422867206286
+emb:eot                      d=  64  AP 0.0617±0.0011  AUC 0.6281±0.0043
+raw+emb:eot                  d=  76  AP 0.1593±0.0006  AUC 0.7822±0.0035
+emb:mean                     d=  64  AP 0.1311±0.0032  AUC 0.7369±0.0018
+raw+emb:mean                 d=  76  AP 0.1807±0.0011  AUC 0.7889±0.0009
+emb:prev                     d=  64  AP 0.1188±0.0045  AUC 0.7229±0.0037
+raw+emb:prev                 d=  76  AP 0.1799±0.0052  AUC 0.7836±0.0016
+nll                          d=  14  AP 0.0950±0.0017  AUC 0.6775±0.0016
+raw+nll                      d=  26  AP 0.1802±0.0012  AUC 0.7928±0.0026
+raw+nll+emb:eot              d=  90  AP 0.1667±0.0043  AUC 0.7893±0.0023
+saved runs/emb/ieee_open_dt_h15 mean ctx tokens 558.3081704880279
+emb:eot                      d=  64  AP 0.1049±0.0011  AUC 0.7236±0.0023
+raw+emb:eot                  d=  76  AP 0.1672±0.0028  AUC 0.7910±0.0015
+emb:mean                     d=  64  AP 0.1370±0.0023  AUC 0.7647±0.0019
+raw+emb:mean                 d=  76  AP 0.1827±0.0015  AUC 0.7995±0.0006
+emb:prev                     d=  64  AP 0.0993±0.0026  AUC 0.7510±0.0019
+raw+emb:prev                 d=  76  AP 0.1634±0.0059  AUC 0.7981±0.0009
+nll                          d=  15  AP 0.0926±0.0023  AUC 0.7346±0.0013
+raw+nll                      d=  27  AP 0.1615±0.0136  AUC 0.7978±0.0035
+raw+nll+emb:eot              d=  91  AP 0.1654±0.0032  AUC 0.7927±0.0028
+Terminated
+saved runs/emb/ieee_open_dt_h0 mean ctx tokens 58.247415924408166
+emb:eot                      d=  64  AP 0.0892±0.0034  AUC 0.7191±0.0025
+raw+emb:eot                  d=  76  AP 0.1598±0.0013  AUC 0.7877±0.0009
+emb:mean                     d=  64  AP 0.1341±0.0004  AUC 0.7614±0.0005
+raw+emb:mean                 d=  76  AP 0.1720±0.0020  AUC 0.7846±0.0025
+nll                          d=  15  AP 0.0931±0.0050  AUC 0.7093±0.0046
+raw+nll                      d=  27  AP 0.1579±0.0047  AUC 0.7670±0.0044
+raw+nll+emb:eot              d=  91  AP 0.1491±0.0059  AUC 0.7701±0.0019
+saved runs/emb/ieee_open_dt_h3 mean ctx tokens 191.0575642632167
+emb:eot                      d=  64  AP 0.1090±0.0015  AUC 0.7317±0.0023
+raw+emb:eot                  d=  76  AP 0.1643±0.0047  AUC 0.7921±0.0011
+emb:mean                     d=  64  AP 0.1335±0.0024  AUC 0.7574±0.0045
+raw+emb:mean                 d=  76  AP 0.1739±0.0029  AUC 0.7965±0.0020
+nll                          d=  15  AP 0.0887±0.0017  AUC 0.7330±0.0023
+raw+nll                      d=  27  AP 0.1544±0.0043  AUC 0.8007±0.0007
+raw+nll+emb:eot              d=  91  AP 0.1478±0.0022  AUC 0.7917±0.0023
+EXIT=0

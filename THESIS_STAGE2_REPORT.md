@@ -7,15 +7,24 @@ Code: `tfm2/` (this report's experiments) · Raw logs: `runs/logs/` · Machine-g
 
 ## Abstract
 
-Transaction foundation models (TFMs) such as NVIDIA's TFM blueprint serialise every transaction into a
-*fixed* grammar of fused `field=value` tokens, so each new data source must first be hand-mapped onto that
-schema. This thesis studies a **schema-agnostic** alternative: a causal decoder over a *delimited, variable-length*
-serialisation `<BOS> <FIELD> VALUE <EOF> … <EOT>` in which field identity is spelled with shared word pieces,
-numbers are encoded by magnitude, missing fields are omitted, and every transaction is embedded *conditioned on
-the customer's own past*. Stage 2 first audits the intermediate (V1) prototype and shows that its headline
-zero-shot result was produced on the wrong dataset with fabricated labels; it then rebuilds the pipeline (V2)
-and evaluates it under a controlled, leakage-free protocol on the real IEEE-CIS fraud benchmark
-(590,540 transactions, chronological split identical to Stage 1). See §5 for results.
+Transaction foundation models (TFMs) such as NVIDIA's TFM blueprint serialise every transaction into a *fixed*
+grammar of fused `field=value` tokens, so each new data source must first be hand-mapped onto that schema.
+This thesis studies a **schema-agnostic** alternative: a causal decoder over a *delimited, variable-length*
+serialisation `<BOS> <FIELD> VALUE <EOF> … <EOT>` in which field names are spelled with shared word pieces,
+numbers are encoded by magnitude, missing fields are omitted, and every transaction is embedded conditioned on
+the customer's own past. Stage 2 (i) audits the intermediate V1 prototype and **retracts** its zero-shot result,
+which was computed on the wrong dataset with fabricated labels and a contaminated corpus; (ii) rebuilds the
+pipeline (`tfm2/`) and evaluates it on the real IEEE-CIS benchmark (590,540 transactions, chronological split
+identical to Stage 1) under a fixed protocol with seeds, bootstrap CIs, a raw-feature baseline and a
+random-initialisation control. Main findings: hand-mapping IEEE-CIS to the fixed 12-field schema costs **62% of
+the achievable AP** (0.534 → 0.202); on the native schema, label-free features of the proposed TFM reach
+**AP 0.47 (87% of a supervised XGBoost on raw features)**, with pretraining improving them 1.2–2.5× over the
+random control; the delimited grammar matches the fused grammar in representation quality when compute is
+epoch-matched and avoids the collapse of last-token pooling; the **entity key** used to build customer histories
+decides whether history helps at all (+14% AP for hand-crafted history with an account-level key); multi-table
+pretraining gives ≈4× in-domain compute efficiency in the LM objective but no zero-shot transfer yet. No
+frozen or fine-tuned TFM representation beats gradient-boosted trees on raw IEEE-CIS features under a fixed
+protocol (best combinations add ≈ +0.01 ROC-AUC, not AP), which sets the agenda for the rest of the thesis (§7).
 
 ---
 
@@ -139,18 +148,211 @@ tokenizer (fixes A7).
 
 | View | # features | Test AP | Test ROC-AUC |
 |---|---|---|---|
-| mapped 12-field schema (Stage 1) | 12 | 0.1990 ± 0.0023 | 0.7967 ± 0.0021 |
-| mapped + hand-crafted history | 22 | 0.1928 ± 0.0136 | 0.8047 ± 0.0020 |
-| **native IEEE-CIS columns** | 45 | **0.5361 ± 0.0025** | **0.9137 ± 0.0014** |
-| native + hand-crafted history | 55 | 0.5358 ± 0.0024 | 0.9143 ± 0.0012 |
+| mapped 12-field schema (Stage 1) | 12 | 0.2017 ± 0.0013 | 0.7995 ± 0.0032 |
+| mapped + hand-crafted history (Stage-1 customer key `uid1`) | 22 | 0.1980 ± 0.0027 | 0.8046 ± 0.0022 |
+| mapped + hand-crafted history (**entity key `uid2`**, §5.4) | 22 | **0.2302 ± 0.0030** | **0.8352 ± 0.0019** |
+| **native IEEE-CIS columns** | 45 | **0.5339 ± 0.0018** | **0.9113 ± 0.0015** |
+| native + hand-crafted history (`uid1` / `uid2`) | 55 | 0.5348 ± 0.0031 / 0.5343 ± 0.0018 | 0.9140 / 0.9138 |
 
 Mapping IEEE-CIS onto the fixed TabFormer grammar (as required by the fixed-schema TFM in Stage 1) throws away
-most of the predictive signal: AP falls from 0.536 to 0.199 (−63%). (Stage 1 reported 0.1657 for the mapped
+most of the predictive signal: AP falls from 0.534 to 0.202 (−62%). (Stage 1 reported 0.1657 for the mapped
 schema with a different XGBoost configuration; our protocol is stronger and is used for every comparison here.)
 This is the quantitative motivation for a schema-agnostic TFM: the cost of forcing a source into a fixed schema
 dwarfs any lift the embedding can provide (+0.014 AP in Stage 1).
 
-<!-- RESULTS-PLACEHOLDER -->
+![Cost of forcing IEEE-CIS into a fixed schema](runs/figures/schema_cost.png)
+
+
+### 5.2 RQ1 — serialisation format under identical data/model/compute (mapped view, K=15 history)
+
+Table 2. Held-out value-token loss (val-period windows) and downstream test AP (mean ± s.d., 3 seeds;
+PCA-64 embeddings). Raw-feature reference: **AP 0.2017 ± 0.0013**.
+
+| Model (26–27M params) | tok/tx | train / val value loss | emb-only AP: `eot` | `mean` | `prev` | best raw+emb AP |
+|---|---|---|---|---|---|---|
+| random-init control (open arch.) | 50.5 | — | 0.1168 ± .0039 | 0.1123 ± .0049 | 0.1223 ± .0011 | 0.1766 |
+| fused, 4k steps (≈46 epochs) | 12.0 | 0.069 / 0.660 | **0.0617** ± .0011 (last token) | 0.1311 ± .0032 | 0.1188 ± .0045 | 0.1807 |
+| fused, 1k steps (≈11 epochs, epoch-matched) | 12.0 | 0.951 / 1.031 | 0.1272 ± .0013 (last token) | 0.1353 ± .0016 | 0.1031 ± .0048 | 0.1806 |
+| delimited (V1 grammar, fixed) | 36.2 | 0.827 / 1.136 | 0.1392 ± .0035 | 0.1052 ± .0035 | 0.1271 ± .0028 | 0.1742 |
+| **open** (proposed) | 50.5 | 0.606 / 0.686 | 0.1369 ± .0025 | 0.1348 ± .0048 | **0.1404** ± .0004 | **0.1836** |
+
+Findings.
+1. **Pretraining is doing something real.** Every trained model's best embedding beats the random-initialised
+   control (open `eot` AUC 0.764 vs 0.704; AP 0.137 vs 0.117, ≈+17% relative). The control is essential: random
+   causal features of the same tokens already reach AP 0.12 because they re-encode the raw fields.
+2. **Formats are statistically tied as representations when compute is epoch-matched** (best emb-only AP:
+   open 0.140, delimited 0.139, fused-1k 0.135; seed-ensemble CIs overlap). The delimited formats buy
+   variable length, missing-field omission and unseen-schema encoding at no loss in representation quality, but
+   cost 3–4× more tokens per transaction — the price of the grammar, to be reduced in future work (§7.1).
+3. **Last-token pooling is fragile.** At equal compute the fused model sees its 5.7M-token stream 46 times,
+   memorises it (train/val value loss 0.069/0.660) and its last-token embedding collapses to AP 0.062, while mean
+   pooling of the same model stays at 0.131. The delimited models never show this collapse.
+4. **No frozen representation improves on the raw features under a fixed protocol**: every raw+emb set
+   (≤ 0.184) is below raw (0.2017), including random-init embeddings (0.177). Stage 1 reported a +0.014 AP lift
+   using *per-feature-set* hyper-parameter search; under one fixed protocol the lift does not reproduce, so it
+   should not be claimed. Diagnostics (`runs/results/open_h15_diag.json`): fewer PCA components hurt less
+   (8 comps: 0.194; 64 comps: 0.184, single seed), a linear probe on the full 512-d embedding reaches AP 0.112;
+   the label-efficiency curve (`le_open_h15_labeleff.json`) shows raw > raw+emb at **every** label budget from 1%
+   to 100% of training labels. On the 12-field mapped view the embeddings mostly re-encode the 12 raw columns.
+
+![Label efficiency](runs/figures/label_efficiency.png)
+
+### 5.3 RQ2 — pooling
+Within each model (Table 2): in the **delimited** grammar `<EOT>` pooling is clearly best (0.139 vs mean 0.105);
+in **open** all three positions are equivalent (0.135–0.140); in **fused** the last token is the worst choice and
+collapses under over-training. Interpretation: `<EOT>` is a *constant input token*, so its hidden state is pure
+context (a learned summary slot), whereas the fused last token's state is dominated by its own value
+(e.g. `MCC=credit`) and by the next-field prediction it is trained for. Recommendation: `<EOT>` (or mean) pooling,
+never fused last-token pooling.
+
+### 5.4 RQ3 — history, velocity and entity resolution
+
+Table 3. Open format, mapped view. Emb-only test AP (PCA-64) and raw+emb ROC-AUC.
+
+| Model / context | ctx tokens (mean) | emb `eot` AP | emb `mean` AP | raw+best FM features AP | raw+best FM features AUC |
+|---|---|---|---|---|---|
+| open, K=15, Stage-1 key `uid1` | 486 | 0.1369 | 0.1348 | 0.1836 | 0.7925 |
+| open + velocity field, K=0 (row only) | 58 | 0.0892 | 0.1341 | 0.1720 | 0.7846 |
+| open + velocity field, K=3 | 191 | 0.1090 | 0.1335 | 0.1739 | 0.7965 |
+| open + velocity field, K=15 | 558 | 0.1049 | 0.1370 | 0.1827 | 0.7995 |
+| open + velocity field, K=15, **entity key `uid2`** | 249 | 0.1212 | 0.1221 | 0.1861 (raw+nll+emb) | **0.8126** |
+| *reference: raw* | — | — | — | 0.2017 | 0.7995 |
+| *reference: raw + hand-crafted history (`uid2`)* | — | — | — | **0.2302** | **0.8352** |
+
+Findings.
+1. Customer history helps the `<EOT>` summary (0.089 → 0.105–0.109 AP from K=0 to K≥3) but not mean pooling,
+   which is consistent with `<EOT>` being the position that aggregates context.
+2. An explicit velocity field ("seconds since previous") does not improve the frozen representation
+   (0.137 → 0.105 `eot`, 0.135 → 0.137 `mean`).
+3. **Entity resolution dominates.** The Stage-1 customer proxy (`card1–5 + addr + e-mail`, 6.2 tx/customer)
+   makes customer history useless even for hand-crafted features (0.198 vs 0.202). The account-level key
+   `uid2 = card1 + addr1 + (day − D1)` (D1 = days since the card/account was opened; 2.7 tx/key) turns the same
+   10 hand-crafted history features into a **+14% AP / +0.036 AUC** gain. Re-training the FM on `uid2` sequences
+   raises the AUC of raw+FM features from 0.793 to **0.813** (above raw, 0.800), but AP stays below raw and well
+   below the hand-crafted `uid2` features. A sequence TFM can only exploit history if sequences are built on the
+   right entity; this is a design decision that the TFM literature (including NVIDIA's blueprint) leaves implicit.
+
+### 5.5 RQ4 — generative surprisal features (negative result)
+Per-field surprisal alone: open 0.093, delimited 0.118, fused 0.081–0.095 AP; **the random-init model's
+"surprisal" scores higher (0.128)** because an untrained model's NLL is essentially a count of present
+tokens, i.e. the *missingness pattern*, which is predictive in IEEE-CIS. Adding surprisal to raw features does not
+help (≤ 0.181). The hypothesis "fraud = behaviour that is unlikely given the customer's own history" is therefore
+not supported on IEEE-CIS. A plausible reason is the labelling rule of this benchmark: after a chargeback the
+*account* (and its subsequent transactions) is labelled fraudulent, so fraud is a persistent property of an entity
+rather than a deviation from that entity's past — surprisal relative to one's own history is the wrong signal
+there. It should be re-tested on a benchmark with transaction-level fraud (e.g. TabFormer, Sparkov), see §7.2.
+
+### 5.6 Native IEEE-CIS schema (45 original columns; the setting a schema-agnostic TFM is built for)
+
+Table 4. Same protocol. `open` = proposed grammar on raw column names (`TransactionAmt`, `card1`, `C13`, `M4`,
+`DeviceInfo`, …; 211 tok/tx, K=4 history); `fused` = NVIDIA-style grammar fitted to the same 45 columns
+(45 tok/tx, K=15). Raw native XGBoost: **AP 0.5339 / AUC 0.9113**.
+
+| Feature set | fused AP | open AP | open AUC |
+|---|---|---|---|
+| emb `eot` (fused: last token) | 0.2080 | 0.3034 | 0.8405 |
+| emb `mean` | **0.4219** | 0.4080 | 0.8736 |
+| per-field surprisal (`nll`) | 0.4253 | **0.4670** | 0.8762 |
+| raw + emb `eot` | 0.5146 | 0.5182 | 0.9105 |
+| raw + emb `mean` | 0.5189 | 0.5163 | 0.9092 |
+| raw + `nll` | 0.5253 | 0.5308 | 0.9117 |
+| *random-init control (open): emb `eot` / `mean` / `nll`* | — | *0.1822 / 0.1641 / 0.3855* | *0.759 / 0.748 / 0.864* |
+
+![Native-schema label-free features](runs/figures/native_label_free.png)
+
+Findings.
+0. **Pretraining clearly matters on the native schema**: against the identical random-initialised model, mean-pooled
+   embeddings go from AP 0.164 to 0.408 (2.5×), `<EOT>` from 0.182 to 0.303 and surprisal from 0.386 to 0.467.
+   (An untrained model's "surprisal" already scores 0.386 because it encodes which of the 45 fields are missing —
+   missingness is highly informative in IEEE-CIS.)
+1. With the native schema the label-free FM representations become strong: **per-field surprisal alone reaches
+   AP 0.467 (87% of the supervised raw-feature model)**, ahead of mean-pooled embeddings (0.408) and `<EOT>`
+   (0.303). Surprisal is the best frozen representation in the rich-schema setting, the opposite of the mapped
+   view (§5.5) — with 45 heterogeneous fields, "how unusual is each field for this customer" is informative.
+2. `open` beats `fused` on the generative signal (surprisal 0.467 vs 0.425) and on `<EOT>` vs last-token pooling
+   (0.303 vs 0.208), while mean-pooled embeddings are on par.
+3. As on the mapped view, nothing improves the supervised raw-feature XGBoost (best raw+FM 0.531 vs 0.534):
+   IEEE-CIS raw columns are already highly engineered by Vesta (C-counts, D-time-deltas, M-matches), which is
+   exactly the information a sequence model would otherwise have to learn.
+
+### 5.7 Fine-tuning instead of frozen features (mapped view, open + velocity, K=15)
+
+Linear head on the `<EOT>` state, end-to-end, BCE, lr 1e-4 (head ×10), batch 128, ≤3,000 steps, best step by
+validation AP; val-tuned rank blend with the raw XGBoost model.
+
+| Initialisation | best step | val AP | test AP | test AUC | blend w | blend test AP | blend test AUC |
+|---|---|---|---|---|---|---|---|
+| random | 3,000 | 0.151 | 0.120 | 0.763 | 0.00 | 0.2005 (= raw) | 0.797 |
+| **pretrained (open + velocity)** | 2,500 | **0.171** | **0.134** | **0.775** | 0.35 | 0.1977 | **0.809** |
+
+Pretraining improves fine-tuning (+0.014 test AP, +0.020 val AP, +0.012 AUC over identical random-init training; caveat: the random-init run was still improving at its last step, so the gap at convergence may be smaller),
+and only the pretrained model receives non-zero weight in the blend, where it raises ROC-AUC by +0.011 over raw
+XGBoost at unchanged AP. The fine-tuned transformer alone remains well below gradient boosting on raw features —
+in line with the well-documented strength of tree ensembles on tabular data (Grinsztajn et al., NeurIPS 2022).
+
+### 5.8 RQ5 — transfer from the multi-table corpus
+
+Corpus (`runs/data/corpus_open_dt/meta.json`): 23 tables after de-duplication and capping Forex at 3 (from 105),
+plus 400k PaySim rows; 87.3M tokens; 4 tables with customer keys ordered by time; IEEE-CIS excluded.
+`corpus_open_dt` = 27.9M params (vocab 5,059), 8,000 steps. All three IEEE models below share the corpus
+tokenizer, so they differ only in initialisation / in-domain budget.
+
+Table 5. Held-out (val-period) loss on IEEE-CIS and downstream AP (mapped view, K=15).
+
+| Model | in-domain steps | val value loss | val field loss | emb `eot` AP | emb `mean` AP | `nll` AP | best raw+FM AP |
+|---|---|---|---|---|---|---|---|
+| corpus model, **zero-shot** | 0 | 9.71 | 9.62 | 0.102 | 0.124 | 0.117 | 0.192 (raw+nll) |
+| scratch | 1,000 | 0.718 | 0.007 | 0.139 | 0.141 | 0.119 | 0.191 |
+| **corpus-initialised** | 1,000 | **0.643** | 0.007 | 0.122 | 0.107 | 0.103 | 0.166 |
+| reference: in-domain only (own tokenizer) | 4,000 | 0.632 | 0.007 | 0.105 | 0.137 | 0.093 | 0.183 |
+
+Findings.
+1. **Zero-shot does not work yet**: on an unseen schema the corpus model is worse than uniform on IEEE values
+   (9.7 nats; ln|V| = 8.5) — it has never seen these field names in this order — and its frozen features are at
+   random-initialisation level.
+2. **Transfer is real in the pretraining objective**: with the same 1,000 in-domain steps, corpus initialisation
+   lowers held-out value loss from 0.718 to 0.643, i.e. to within 0.011 of a model trained 4× longer in-domain
+   (≈4× in-domain compute efficiency).
+3. **…but it does not reach the frozen downstream features** (corpus-initialised embeddings are not better than
+   scratch). Lower LM loss on values ≠ more fraud-relevant summaries; this decoupling is itself a finding and
+   argues for evaluating TFM transfer with fine-tuning and data-efficiency curves rather than frozen features
+   (roadmap §7.3).
+
+
+---
+
+## 6. Discussion
+
+**What Stage 2 establishes.**
+1. *Methodological reset.* The V1 zero-shot claim is withdrawn (§2); every number in this report comes from a
+   fixed, leakage-free protocol with seeds, CIs, a raw-feature baseline and a random-initialisation control — the
+   control alone changes the reading of several results (e.g. "surprisal" of an untrained model encodes
+   missingness; random causal features already give AP 0.12).
+2. *The case for schema-agnostic TFMs is quantitative.* Forcing IEEE-CIS into the fixed 12-field grammar costs
+   62% of the achievable AP before any model is trained (§5.1). A TFM that reads the native schema is therefore
+   not a convenience but a prerequisite. On the native schema the label-free open-grammar TFM features reach
+   0.47 AP (87% of the supervised model) and pretraining improves them 1.2–2.5× over the random control (§5.6).
+3. *The delimited grammar costs nothing in representation quality* when compute is epoch-matched (§5.2) and is
+   more robust than fused last-token pooling, which collapses under over-training; `<EOT>` behaves as a learned
+   summary slot (§5.3). Its real cost is sequence length (3–4× tokens per transaction).
+4. *Sequence models need the right entity.* The customer key, not the architecture, decides whether history is
+   useful (§5.4). This is a first-class design variable that should be reported with every sequential TFM result.
+5. *Pretraining transfers in the LM objective* (corpus-initialised IEEE model reaches lower value-token loss than
+   scratch at equal in-domain steps, §5.8) and *improves fine-tuning* (§5.7).
+
+**What it does not establish (honest negatives).**
+* No frozen FM representation, and no fine-tuned FM, beats gradient-boosted trees on the raw features of
+  IEEE-CIS under a fixed protocol; the best combinations improve ROC-AUC by ≈ +0.01 but not AP. The Stage-1 claim
+  of a +14.5% AP lift from embeddings should be presented as "within the variance of per-feature-set
+  hyper-parameter search", not as a gain.
+* Zero-shot transfer from the current public multi-table corpus is at the level of a random-initialised model on
+  IEEE-CIS (§5.8): the corpus (23 de-duplicated, mostly cross-sectional tables) is not yet a transaction corpus.
+
+**Threats to validity.** Single benchmark (IEEE-CIS) whose labels are account-level; one model size (26–28M);
+one pretraining seed per configuration (downstream seeds only); fixed (not tuned) XGBoost hyper-parameters for all
+feature sets — chosen deliberately for comparability, but tuned settings could change absolute numbers; the native
+view uses 45 of 434 columns; the HF mirror of IEEE-CIS was checked only through row counts and fraud rates
+(590,540 rows, 3.50% fraud; split counts identical to Stage 1).
 
 ---
 
@@ -158,6 +360,9 @@ dwarfs any lift the embedding can provide (+0.014 AP in Stage 1).
 
 Ordered by expected value for the final thesis; each item states the hypothesis and the falsifying experiment.
 
+0. **Entity-aware sequence construction.** Learn or search the entity key (card / account / device / e-mail) and
+   feed *multiple entity histories* (the card's, the device's, the e-mail's) as parallel context segments; §5.4
+   shows the key decides whether history helps at all.
 1. **Native-schema TFM as the main track (RQ6 → thesis core).** The fixed-schema mapping costs −63% AP before any
    model is trained (§5.1). The headline experiment of the thesis should be "open-format TFM on the *native*
    IEEE-CIS schema (and later all 434 columns incl. V-features) vs. raw XGBoost vs. fused-grammar TFM".

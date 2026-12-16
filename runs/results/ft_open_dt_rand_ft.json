@@ -1,0 +1,60 @@
+{
+ "args": {
+  "model": "runs/models/ieee_open_dt/model.pt",
+  "data": "runs/data/ieee_open_dt",
+  "name": "ft_open_dt_rand",
+  "random_init": true,
+  "hist": 15,
+  "steps": 3000,
+  "batch": 128,
+  "lr": 0.0001,
+  "eval_every": 500,
+  "seed": 0
+ },
+ "best_step": 3000,
+ "val_ap": 0.15078199579494045,
+ "test_ap": 0.12013127086652904,
+ "test_auc": 0.7630146758638845,
+ "log": [
+  {
+   "step": 500,
+   "loss": 0.1089,
+   "val_ap": 0.1258,
+   "min": 1.9
+  },
+  {
+   "step": 1000,
+   "loss": 0.1712,
+   "val_ap": 0.1313,
+   "min": 4.0
+  },
+  {
+   "step": 1500,
+   "loss": 0.1071,
+   "val_ap": 0.1417,
+   "min": 6.5
+  },
+  {
+   "step": 2000,
+   "loss": 0.1524,
+   "val_ap": 0.1427,
+   "min": 10.5
+  },
+  {
+   "step": 2500,
+   "loss": 0.1743,
+   "val_ap": 0.139,
+   "min": 12.5
+  },
+  {
+   "step": 3000,
+   "loss": 0.0327,
+   "val_ap": 0.1508,
+   "min": 14.2
+  }
+ ],
+ "raw_test_ap": 0.20047346954589035,
+ "blend_w": 0.0,
+ "blend_test_ap": 0.20047346954589035,
+ "blend_test_auc": 0.7974523192816202
+}

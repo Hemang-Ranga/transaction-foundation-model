@@ -1,0 +1,5 @@
+runs/models/corpus_open_dt/model.pt {"train": {"special": 1.3335, "eof": 1.4613, "eot": 1.8578, "field": 9.5975, "value": 9.6729, "all": 7.7115}, "val": {"special": 3.9256, "eof": 1.4501, "eot": 2.6885, "field": 9.6159, "value": 9.7116, "all": 7.7394}}
+runs/models/zs_scratch_1k/model.pt {"train": {"special": 5.5394, "eof": 0.0002, "eot": 0.0141, "field": 0.004, "value": 0.6687, "all": 0.3004}, "val": {"special": 5.5144, "eof": 0.0004, "eot": 0.0203, "field": 0.0068, "value": 0.7183, "all": 0.3237}}
+runs/models/zs_cont_1k/model.pt {"train": {"special": 4.4541, "eof": 0.0001, "eot": 0.0128, "field": 0.004, "value": 0.5973, "all": 0.2684}, "val": {"special": 6.2462, "eof": 0.0003, "eot": 0.0112, "field": 0.0069, "value": 0.6427, "all": 0.2898}}
+runs/models/ieee_open_dt/model.pt {"train": {"special": 2.6651, "eof": 0.0001, "eot": 0.0106, "field": 0.0037, "value": 0.5677, "all": 0.2551}, "val": {"special": 6.797, "eof": 0.0003, "eot": 0.0275, "field": 0.0069, "value": 0.6318, "all": 0.2852}}
+EXIT=0

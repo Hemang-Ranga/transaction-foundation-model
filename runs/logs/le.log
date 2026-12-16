@@ -1,0 +1,16 @@
+frac=0.01  raw      AP 0.1426±0.0110
+frac=0.01  emb      AP 0.0917±0.0091
+frac=0.01  raw+emb  AP 0.1184±0.0024
+frac=0.03  raw      AP 0.1464±0.0049
+frac=0.03  emb      AP 0.1013±0.0126
+frac=0.03  raw+emb  AP 0.1369±0.0078
+frac=0.1   raw      AP 0.1584±0.0102
+frac=0.1   emb      AP 0.1148±0.0072
+frac=0.1   raw+emb  AP 0.1470±0.0079
+frac=0.3   raw      AP 0.1721±0.0073
+frac=0.3   emb      AP 0.1229±0.0044
+frac=0.3   raw+emb  AP 0.1552±0.0094
+frac=1.0   raw      AP 0.2012±0.0016
+frac=1.0   emb      AP 0.1388±0.0073
+frac=1.0   raw+emb  AP 0.1741±0.0046
+EXIT=0

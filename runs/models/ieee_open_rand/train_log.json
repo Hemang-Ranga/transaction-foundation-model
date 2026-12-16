@@ -1,0 +1,21 @@
+{
+ "args": {
+  "data": "runs/data/ieee_open",
+  "out": "runs/models/ieee_open_rand",
+  "init": null,
+  "steps": 0,
+  "batch": 64,
+  "max_len": 1024,
+  "lr": 0.0006,
+  "alpha": 0.5,
+  "d_model": 512,
+  "layers": 8,
+  "heads": 8,
+  "ffn": 1376,
+  "log_every": 250,
+  "seed": 0
+ },
+ "params": 26558976,
+ "log": [],
+ "minutes": 0.0009610573450724284
+}

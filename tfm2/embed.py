@@ -23,12 +23,11 @@ from .model import ModelConfig, TabLM
 from .tokenizer import BOS, PAD
 
 
-@torch.no_grad()
-def extract(model, tokens, offs, doc, hist, max_len, batch_tokens=131072, dev="cuda"):
+def context_spans(offs, doc, hist, max_len):
+    """For every row: token span [seq_start, seq_end) = up to `hist` previous rows of the same doc + the row,
+    left-truncated (whole rows) to fit max_len-1 tokens. seq_len includes the leading <BOS>."""
     n = len(offs) - 1
-    lens = np.diff(offs)
     first = np.ones(n, bool); first[1:] = doc[1:] != doc[:-1]
-    # earliest context row for each row: walk back up to `hist` rows within the same doc and token budget
     start_row = np.arange(n)
     doc_start = np.maximum.accumulate(np.where(first, np.arange(n), 0))
     budget = max_len - 1
@@ -36,11 +35,26 @@ def extract(model, tokens, offs, doc, hist, max_len, batch_tokens=131072, dev="c
         cand = np.arange(n) - k
         ok = (cand >= doc_start) & (offs[np.arange(n) + 1] - offs[np.maximum(cand, 0)] <= budget)
         start_row = np.where(ok & (start_row == np.arange(n) - k + 1), cand, start_row)
-    seq_start = offs[start_row]
     seq_end = offs[1:]
-    # rows longer than the budget alone: keep their last `budget` tokens
-    seq_start = np.maximum(seq_start, seq_end - budget)
-    seq_len = seq_end - seq_start + 1
+    seq_start = np.maximum(offs[start_row], seq_end - budget)   # a single over-long row keeps its last tokens
+    return seq_start, seq_end, seq_end - seq_start + 1
+
+
+def make_batch(tokens, seq_start, seq_end, idx):
+    L = int((seq_end[idx] - seq_start[idx]).max()) + 1
+    x = np.full((len(idx), L), PAD, np.int64)
+    x[:, 0] = BOS
+    for j, r in enumerate(idx):
+        seg = tokens[seq_start[r]:seq_end[r]]
+        x[j, 1:1 + len(seg)] = seg
+    return x
+
+
+@torch.no_grad()
+def extract(model, tokens, offs, doc, hist, max_len, batch_tokens=131072, dev="cuda"):
+    n = len(offs) - 1
+    lens = np.diff(offs)
+    seq_start, seq_end, seq_len = context_spans(offs, doc, hist, max_len)
     order = np.argsort(seq_len, kind="stable")
     D = model.cfg.d_model
     res = {k: np.zeros((n, D), np.float16) for k in ("eot", "mean", "prev")}
@@ -51,12 +65,8 @@ def extract(model, tokens, offs, doc, hist, max_len, batch_tokens=131072, dev="c
         L = int(seq_len[order[min(n - 1, i)]])
         bs = max(1, batch_tokens // max(L, 1))
         idx = order[i:i + bs]
-        L = int(seq_len[idx].max())
-        x = np.full((len(idx), L), PAD, np.int64)
-        x[:, 0] = BOS
-        for j, r in enumerate(idx):
-            seg = tokens[seq_start[r]:seq_end[r]]
-            x[j, 1:1 + len(seg)] = seg
+        x = make_batch(tokens, seq_start, seq_end, idx)
+        L = x.shape[1]
         with torch.autocast("cuda", dtype=torch.bfloat16):
             h = model.hidden(torch.from_numpy(x).to(dev)).float()
         sl = torch.as_tensor(seq_len[idx], device=dev)

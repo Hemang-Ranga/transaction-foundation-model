@@ -1,0 +1,27 @@
+{
+ "v1_vocab_size_refit": 2134,
+ "v1_schema_keys": 325,
+ "v1_eval_table_columns": [
+  "V1",
+  "V2",
+  "V3",
+  "V4",
+  "V5",
+  "..."
+ ],
+ "v1_eval_table_label_counts": {
+  "0": 227845
+ },
+ "v1_encoding_on_v1_eval_table": {
+  "mean_tokens": 88.0,
+  "mean_fields_encoded": 29.0,
+  "frac_rows_only_EOT": 0.0,
+  "n_input_columns": 29
+ },
+ "v1_encoding_on_real_ieee_mapped": {
+  "mean_tokens": 7.0,
+  "mean_fields_encoded": 2.0,
+  "frac_rows_only_EOT": 0.0,
+  "n_input_columns": 12
+ }
+}

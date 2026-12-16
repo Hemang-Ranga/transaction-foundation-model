@@ -1,0 +1,56 @@
+{
+ "table": "ieee",
+ "rows": 590540,
+ "tokens": 32822881,
+ "tokens_per_row": 55.58113082941037,
+ "cols": [
+  "Year",
+  "Month",
+  "Day",
+  "Hour",
+  "Time",
+  "Amount",
+  "Use Chip",
+  "Merchant Name",
+  "Merchant City",
+  "Merchant State",
+  "Zip",
+  "MCC",
+  "seconds since previous"
+ ],
+ "view": "mapped",
+ "fmt": "open",
+ "dt": true,
+ "entity": "uid2",
+ "vocab": 2451,
+ "train_rows": 472006
+}
+params=26,560,512 vocab=2451 tables=1
+{"step": 1, "loss": 7.8909, "loss_eof": 8.0638, "loss_eot": 8.3503, "loss_field": 7.7724, "loss_value": 7.8703, "lr": 2.999999583626085e-06, "tok_per_s": 52470}
+{"step": 250, "loss": 0.4459, "loss_eof": 0.0017, "loss_eot": 0.1236, "loss_field": 0.0342, "loss_value": 0.9732, "lr": 0.0003732445461323172, "tok_per_s": 200214}
+{"step": 500, "loss": 0.3623, "loss_eof": 0.0008, "loss_eot": 0.0272, "loss_field": 0.0186, "loss_value": 0.8, "lr": 0.0005794474737780474, "tok_per_s": 191799}
+{"step": 750, "loss": 0.3238, "loss_eof": 0.0005, "loss_eot": 0.0115, "loss_field": 0.0175, "loss_value": 0.7149, "lr": 0.0005544967953216872, "tok_per_s": 181967}
+{"step": 1000, "loss": 0.3186, "loss_special": 7.1593, "loss_eof": 0.0002, "loss_eot": 0.0193, "loss_field": 0.0187, "loss_value": 0.7017, "lr": 0.0005209188309203678, "tok_per_s": 176454}
+{"step": 1250, "loss": 0.3035, "loss_eof": 0.0001, "loss_eot": 0.0274, "loss_field": 0.0152, "loss_value": 0.6694, "lr": 0.0004800039629152926, "tok_per_s": 172574}
+{"step": 1500, "loss": 0.2965, "loss_eof": 0.0001, "loss_eot": 0.0156, "loss_field": 0.0148, "loss_value": 0.6543, "lr": 0.00043332452673857416, "tok_per_s": 165856}
+{"step": 1750, "loss": 0.2931, "loss_eof": 0.0001, "loss_eot": 0.0236, "loss_field": 0.0161, "loss_value": 0.6451, "lr": 0.00038267438694435465, "tok_per_s": 158697}
+{"step": 2000, "loss": 0.293, "loss_eof": 0.0008, "loss_eot": 0.0205, "loss_field": 0.0152, "loss_value": 0.6454, "lr": 0.00033, "tok_per_s": 153718}
+{"step": 2250, "loss": 0.2899, "loss_eof": 0.0005, "loss_eot": 0.0265, "loss_field": 0.0148, "loss_value": 0.6387, "lr": 0.00027732561305564534, "tok_per_s": 150320}
+{"step": 2500, "loss": 0.283, "loss_eof": 0.0017, "loss_eot": 0.0138, "loss_field": 0.0163, "loss_value": 0.6237, "lr": 0.00022667547326142576, "tok_per_s": 149215}
+{"step": 2750, "loss": 0.2834, "loss_eof": 0.0001, "loss_eot": 0.0187, "loss_field": 0.0145, "loss_value": 0.6255, "lr": 0.00017999603708470746, "tok_per_s": 152599}
+{"step": 3000, "loss": 0.2732, "loss_eof": 0.0014, "loss_eot": 0.0161, "loss_field": 0.0158, "loss_value": 0.6007, "lr": 0.00013908116907963218, "tok_per_s": 155855}
+{"step": 3250, "loss": 0.2756, "loss_eof": 0.0001, "loss_eot": 0.0145, "loss_field": 0.0178, "loss_value": 0.6051, "lr": 0.00010550320467831275, "tok_per_s": 157178}
+{"step": 3500, "loss": 0.2727, "loss_eof": 0.0006, "loss_eot": 0.0228, "loss_field": 0.0153, "loss_value": 0.5989, "lr": 8.055252622195258e-05, "tok_per_s": 157656}
+{"step": 3750, "loss": 0.27, "loss_eof": 0.0009, "loss_eot": 0.0184, "loss_field": 0.0159, "loss_value": 0.5941, "lr": 6.518797429112778e-05, "tok_per_s": 157992}
+{"step": 4000, "loss": 0.264, "loss_eof": 0.0001, "loss_eot": 0.0256, "loss_field": 0.0143, "loss_value": 0.5799, "lr": 5.9999999999999995e-05, "tok_per_s": 159908}
+saved runs/models/ieee_open_dt_uid2/model.pt
+runs/models/ieee_open_dt_uid2/model.pt {"train": {"special": 3.3411, "eof": 0.0006, "eot": 0.0192, "field": 0.0146, "value": 0.5898, "all": 0.2678}, "val": {"eof": 0.0006, "eot": 0.0222, "field": 0.0172, "value": 0.677, "all": 0.3072}}
+saved runs/emb/ieee_open_dt_uid2_h15 mean ctx tokens 248.83551833914723
+emb:eot                      d=  64  AP 0.1212±0.0014  AUC 0.7650±0.0005
+raw+emb:eot                  d=  76  AP 0.1783±0.0014  AUC 0.8055±0.0048
+emb:mean                     d=  64  AP 0.1221±0.0045  AUC 0.7774±0.0023
+raw+emb:mean                 d=  76  AP 0.1425±0.0067  AUC 0.8066±0.0010
+nll                          d=  15  AP 0.1032±0.0050  AUC 0.7531±0.0030
+raw+nll                      d=  27  AP 0.1838±0.0023  AUC 0.8107±0.0027
+raw+nll+emb:eot              d=  91  AP 0.1861±0.0082  AUC 0.8126±0.0024
+EXIT=0

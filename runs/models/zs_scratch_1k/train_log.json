@@ -1,0 +1,73 @@
+{
+ "args": {
+  "data": "runs/data/ieee_zs_open_dt",
+  "out": "runs/models/zs_scratch_1k",
+  "init": null,
+  "steps": 1000,
+  "batch": 64,
+  "max_len": 1024,
+  "lr": 0.0006,
+  "alpha": 0.5,
+  "d_model": 512,
+  "layers": 8,
+  "heads": 8,
+  "ffn": 1376,
+  "log_every": 250,
+  "seed": 0
+ },
+ "params": 27895808,
+ "log": [
+  {
+   "step": 1,
+   "loss": 8.7259,
+   "loss_eof": 9.2303,
+   "loss_eot": 8.7894,
+   "loss_field": 8.5703,
+   "loss_value": 8.584,
+   "lr": 1.1999973352090034e-05,
+   "tok_per_s": 66516
+  },
+  {
+   "step": 250,
+   "loss": 0.4038,
+   "loss_eof": 0.0009,
+   "loss_eot": 0.0909,
+   "loss_field": 0.0128,
+   "loss_value": 0.8943,
+   "lr": 0.0005209188309203678,
+   "tok_per_s": 349165
+  },
+  {
+   "step": 500,
+   "loss": 0.3434,
+   "loss_eof": 0.0,
+   "loss_eot": 0.0326,
+   "loss_field": 0.005,
+   "loss_value": 0.7647,
+   "lr": 0.00033,
+   "tok_per_s": 394348
+  },
+  {
+   "step": 750,
+   "loss": 0.3037,
+   "loss_eof": 0.0001,
+   "loss_eot": 0.0166,
+   "loss_field": 0.0043,
+   "loss_value": 0.676,
+   "lr": 0.00013908116907963218,
+   "tok_per_s": 450783
+  },
+  {
+   "step": 1000,
+   "loss": 0.2976,
+   "loss_special": 5.648,
+   "loss_eof": 0.0,
+   "loss_eot": 0.0197,
+   "loss_field": 0.0037,
+   "loss_value": 0.6639,
+   "lr": 5.9999999999999995e-05,
+   "tok_per_s": 485514
+  }
+ ],
+ "minutes": 2.248402750492096
+}

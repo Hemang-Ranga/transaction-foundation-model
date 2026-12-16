@@ -189,3 +189,13 @@ All scripts, datasets (`data_harvested/`, `data_ieee/`), and trained weights (`m
    - **Scale-Up & Ablations**: Train at `29M`–`100M+` parameter scale (RoPE + SwiGLU Llama-style decoder) with longer context (`seq_len >= 512–2048` preserving chronological user transaction histories), and run controlled ablations comparing `<EOT>` vs. last-token/mean pooling, full embeddings vs. 64d PCA, and canonical vs. randomized field ordering.
 
 *(See [AGENT_HANDOFF.md](AGENT_HANDOFF.md), [CLAUDE.md](CLAUDE.md), and [experiments/EXPERIMENT_LOG.md](experiments/EXPERIMENT_LOG.md) for the complete operational handoff, audit details, and metric logs.)*
+
+---
+
+## 10. Stage-2 Update (16 December 2026)
+
+Superseded status: see [`THESIS_STAGE2_REPORT.md`](THESIS_STAGE2_REPORT.md). In short — the V1 zero-shot IEEE-CIS
+result (Section 9) is retracted after audit; the V2 pipeline (`tfm2/`) implements Direction 5 (variable-length
+delimited serialisation with open-vocabulary field names), parts of Directions 1 (pooling study) and 2 (velocity
+field), and adds a generative-surprisal representation, entity-resolution study, fine-tuning and corpus-transfer
+experiments on raw IEEE-CIS under a fixed, seeded protocol.

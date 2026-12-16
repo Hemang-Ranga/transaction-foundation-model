@@ -127,3 +127,20 @@
 
 **Observation**: field and delimiter tokens are learned to ≈0 nats — all information is in value tokens, so total loss is not a meaningful metric across grammars. Fused at equal steps memorises its 5.7M-token stream (train/val ratio ≈ 10×).
 **Downstream**: see `THESIS_STAGE2_REPORT.md` §5.2–5.5.
+
+---
+
+## Experiment 9: Pooling, history length and velocity field (open grammar, mapped view)
+`<EOT>` pooling: best in delimited grammar (AP 0.139 vs mean 0.105); fused last-token pooling collapses when over-trained (0.062). History K=0→3→15 raises `<EOT>` AP 0.089→0.109→0.105; mean pooling flat (~0.134). Velocity field does not help frozen features. (`runs/results/ieee_open_dt_h{0,3,15}.json`)
+
+## Experiment 10: Entity resolution (`tfm2/uid_probe.py`, `ieee_open_dt_uid2`)
+Stage-1 key (card1–5+addr+email, 6.2 tx/key) vs `uid2 = card1+addr1+(day−D1)` (2.7 tx/key). Hand-crafted history: mapped AP 0.198 → **0.230**, AUC 0.805 → 0.835. FM trained on uid2 sequences: raw+FM AUC 0.813 (raw 0.800), AP 0.186 (< raw 0.202).
+
+## Experiment 11: Generative surprisal + native schema (`native_open_dt`, `native_fused`, random control)
+Native view (45 columns): open-grammar surprisal alone AP **0.467** (raw XGBoost 0.534), mean-emb 0.408, `<EOT>` 0.303; random-init control 0.386 / 0.164 / 0.182; fused grammar 0.425 / 0.422 / 0.208 (last token). No raw+FM set exceeds raw (best 0.531). Mapped view: surprisal weak (0.09–0.12), random control higher (0.128, missingness).
+
+## Experiment 12: Fine-tuning (`tfm2/finetune.py`)
+Pretrained open+velocity: val AP 0.171, test AP 0.134, AUC 0.775; random init: 0.151 / 0.120 / 0.763. Val-tuned rank blend with raw XGBoost: pretrained AUC 0.809 (raw 0.800), AP 0.198 (raw 0.200); random-init gets blend weight 0. Label-efficiency (frozen, `le_open_h15`): raw > raw+emb at 1/3/10/30/100% of labels.
+
+## Experiment 13: Multi-table corpus transfer (`corpus_open_dt`, `zs_scratch_1k`, `zs_cont_1k`)
+Corpus: 23 de-duplicated tables (Forex capped at 3) + 400k PaySim; 87.3M tokens; 8k steps, 27.9M params. Zero-shot on IEEE: val value loss 9.71 (fails), frozen features at random level. 1k in-domain steps: corpus-init val value loss **0.643** vs scratch 0.718 (4k-step in-domain model: 0.632) — ≈4× compute efficiency in LM loss; frozen downstream features not better than scratch (emb AP 0.107–0.122 vs 0.139–0.141).

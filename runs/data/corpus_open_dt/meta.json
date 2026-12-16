@@ -1,0 +1,934 @@
+{
+ "tables": [
+  {
+   "table": "hf_13nishit_loanapprovalprediction",
+   "rows": 614,
+   "tokens": 32713,
+   "tokens_per_row": 53.27850162866449,
+   "cols": [
+    "Gender",
+    "Married",
+    "Dependents",
+    "Education",
+    "Self_Employed",
+    "ApplicantIncome",
+    "CoapplicantIncome",
+    "LoanAmount",
+    "Loan_Amount_Term",
+    "Credit_History",
+    "Property_Area",
+    "Loan_Status"
+   ]
+  },
+  {
+   "table": "hf_bhinnekaai_tsb_fraud_tabular",
+   "rows": 50000,
+   "tokens": 2174858,
+   "tokens_per_row": 43.49716,
+   "cols": [
+    "tx_amount",
+    "account_balance",
+    "daily_frequency",
+    "geo_distance",
+    "night_time_indicator",
+    "is_fraud"
+   ]
+  },
+  {
+   "table": "hf_dazzle_nu_cis435_creditcardfrauddetection",
+   "rows": 50000,
+   "tokens": 5605247,
+   "tokens_per_row": 112.10494,
+   "cols": [
+    "Unnamed_0",
+    "merchant",
+    "category",
+    "amt",
+    "first",
+    "last",
+    "gender",
+    "street",
+    "city",
+    "state",
+    "zip",
+    "lat",
+    "long",
+    "city_pop",
+    "job",
+    "dob",
+    "unix_time",
+    "merch_lat",
+    "merch_long",
+    "is_fraud",
+    "Unnamed_23",
+    "6006",
+    "seconds since previous"
+   ]
+  },
+  {
+   "table": "hf_electricsheepafrica_africa_mauritius_internet_banking_transactions_06c943e4",
+   "rows": 224,
+   "tokens": 23744,
+   "tokens_per_row": 106.0,
+   "cols": [
+    "indicator_id",
+    "indicator_name",
+    "country_iso3",
+    "country_name",
+    "year",
+    "value",
+    "unit",
+    "dimension_month",
+    "dimension_transaction",
+    "source_period_start_year",
+    "source_period_end_year",
+    "source_period_label",
+    "source_provider",
+    "source_dataset",
+    "source_resource",
+    "source_package_id",
+    "source_resource_id",
+    "license_id",
+    "retrieved_at"
+   ]
+  },
+  {
+   "table": "hf_electricsheepafrica_nigerian_banking_card_transactions",
+   "rows": 50000,
+   "tokens": 3412564,
+   "tokens_per_row": 68.25128,
+   "cols": [
+    "card_id",
+    "amount_ngn",
+    "amount_usd",
+    "currency",
+    "merchant_category_code",
+    "pos_entry_mode",
+    "card_present",
+    "cvv_provided",
+    "avs_result",
+    "3ds_authenticated",
+    "authorization_result",
+    "decline_reason",
+    "issuer_response_code",
+    "risk_score",
+    "fraud_flag",
+    "chargeback_flag"
+   ]
+  },
+  {
+   "table": "hf_electricsheepafrica_nigerian_banking_retail_transactions",
+   "rows": 50000,
+   "tokens": 3154624,
+   "tokens_per_row": 63.09248,
+   "cols": [
+    "account_id",
+    "customer_id",
+    "amount_ngn",
+    "balance_before_ngn",
+    "balance_after_ngn",
+    "transaction_type",
+    "channel",
+    "merchant_category_code",
+    "merchant_name",
+    "location_lga",
+    "location_state",
+    "device_id",
+    "status",
+    "fraud_flag"
+   ]
+  },
+  {
+   "table": "hf_imodels_credit_card",
+   "rows": 24000,
+   "tokens": 4450949,
+   "tokens_per_row": 185.45620833333334,
+   "cols": [
+    "limit_bal",
+    "age",
+    "pay_0",
+    "pay_2",
+    "pay_3",
+    "pay_4",
+    "pay_5",
+    "pay_6",
+    "bill_amt1",
+    "bill_amt2",
+    "bill_amt3",
+    "bill_amt4",
+    "bill_amt5",
+    "bill_amt6",
+    "pay_amt1",
+    "pay_amt2",
+    "pay_amt3",
+    "pay_amt4",
+    "pay_amt5",
+    "pay_amt6",
+    "sex1",
+    "sex2",
+    "education0",
+    "education1",
+    "education2",
+    "education3",
+    "education4",
+    "education5",
+    "education6",
+    "marriage0",
+    "marriage1",
+    "marriage2",
+    "marriage3",
+    "defaultpaymentnextmonth"
+   ]
+  },
+  {
+   "table": "hf_jbrazzy_credit_card",
+   "rows": 30000,
+   "tokens": 4453928,
+   "tokens_per_row": 148.46426666666667,
+   "cols": [
+    "ID",
+    "LIMIT_BAL",
+    "SEX",
+    "EDUCATION",
+    "MARRIAGE",
+    "AGE",
+    "PAY_0",
+    "PAY_2",
+    "PAY_3",
+    "PAY_4",
+    "PAY_5",
+    "PAY_6",
+    "BILL_AMT1",
+    "BILL_AMT2",
+    "BILL_AMT3",
+    "BILL_AMT4",
+    "BILL_AMT5",
+    "BILL_AMT6",
+    "PAY_AMT1",
+    "PAY_AMT2",
+    "PAY_AMT3",
+    "PAY_AMT4",
+    "PAY_AMT5",
+    "PAY_AMT6",
+    "defaultpaymentnextmonth"
+   ]
+  },
+  {
+   "table": "hf_jeffrey_verdiere_creditcard",
+   "rows": 50000,
+   "tokens": 11302210,
+   "tokens_per_row": 226.0442,
+   "cols": [
+    "Time",
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7",
+    "V8",
+    "V9",
+    "V10",
+    "V11",
+    "V12",
+    "V13",
+    "V14",
+    "V15",
+    "V16",
+    "V17",
+    "V18",
+    "V19",
+    "V20",
+    "V21",
+    "V22",
+    "V23",
+    "V24",
+    "V25",
+    "V26",
+    "V27",
+    "V28",
+    "Amount",
+    "Class"
+   ]
+  },
+  {
+   "table": "openml_bank_churn",
+   "rows": 16714,
+   "tokens": 1567452,
+   "tokens_per_row": 93.78078257747995,
+   "cols": [
+    "RevolvingUtilizationOfUnsecuredLines",
+    "age",
+    "NumberOfTime30_59DaysPastDueNotWorse",
+    "DebtRatio",
+    "MonthlyIncome",
+    "NumberOfOpenCreditLinesAndLoans",
+    "NumberOfTimes90DaysLate",
+    "NumberRealEstateLoansOrLines",
+    "NumberOfTime60_89DaysPastDueNotWorse",
+    "NumberOfDependents",
+    "SeriousDlqin2yrs"
+   ]
+  },
+  {
+   "table": "openml_bank_marketing",
+   "rows": 45211,
+   "tokens": 3859235,
+   "tokens_per_row": 85.36053172900401,
+   "cols": [
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7",
+    "V8",
+    "V9",
+    "V10",
+    "V11",
+    "V12",
+    "V13",
+    "V14",
+    "V15",
+    "V16",
+    "Class"
+   ]
+  },
+  {
+   "table": "openml_bank_marketing_v2",
+   "rows": 10578,
+   "tokens": 504209,
+   "tokens_per_row": 47.66581584420496,
+   "cols": [
+    "V1",
+    "V6",
+    "V10",
+    "V12",
+    "V13",
+    "V14",
+    "V15",
+    "Class"
+   ]
+  },
+  {
+   "table": "openml_credit_approval",
+   "rows": 690,
+   "tokens": 53135,
+   "tokens_per_row": 77.0072463768116,
+   "cols": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13",
+    "A14",
+    "A15",
+    "class"
+   ]
+  },
+  {
+   "table": "openml_credit_card_fraud",
+   "rows": 50000,
+   "tokens": 11002212,
+   "tokens_per_row": 220.04424,
+   "cols": [
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7",
+    "V8",
+    "V9",
+    "V10",
+    "V11",
+    "V12",
+    "V13",
+    "V14",
+    "V15",
+    "V16",
+    "V17",
+    "V18",
+    "V19",
+    "V20",
+    "V21",
+    "V22",
+    "V23",
+    "V24",
+    "V25",
+    "V26",
+    "V27",
+    "V28",
+    "Amount",
+    "Class"
+   ]
+  },
+  {
+   "table": "openml_credit_g",
+   "rows": 1000,
+   "tokens": 85680,
+   "tokens_per_row": 85.68,
+   "cols": [
+    "checking_status",
+    "duration",
+    "credit_history",
+    "purpose",
+    "credit_amount",
+    "savings_status",
+    "employment",
+    "installment_commitment",
+    "personal_status",
+    "other_parties",
+    "residence_since",
+    "property_magnitude",
+    "age",
+    "other_payment_plans",
+    "housing",
+    "existing_credits",
+    "job",
+    "num_dependents",
+    "own_telephone",
+    "foreign_worker",
+    "class"
+   ]
+  },
+  {
+   "table": "openml_credit_score",
+   "rows": 2000,
+   "tokens": 181710,
+   "tokens_per_row": 90.855,
+   "cols": [
+    "RevolvingUtilizationOfUnsecuredLines",
+    "age",
+    "NumberOfTime30_59DaysPastDueNotWorse",
+    "DebtRatio",
+    "MonthlyIncome",
+    "NumberOfOpenCreditLinesAndLoans",
+    "NumberOfTimes90DaysLate",
+    "NumberRealEstateLoansOrLines",
+    "NumberOfTime60_89DaysPastDueNotWorse",
+    "NumberOfDependents",
+    "SeriousDlqin2yrs"
+   ]
+  },
+  {
+   "table": "openml_default_of_credit_card_clients",
+   "rows": 30000,
+   "tokens": 4033928,
+   "tokens_per_row": 134.46426666666667,
+   "cols": [
+    "x1",
+    "x2",
+    "x3",
+    "x4",
+    "x5",
+    "x6",
+    "x7",
+    "x8",
+    "x9",
+    "x10",
+    "x11",
+    "x12",
+    "x13",
+    "x14",
+    "x15",
+    "x16",
+    "x17",
+    "x18",
+    "x19",
+    "x20",
+    "x21",
+    "x22",
+    "x23",
+    "y"
+   ]
+  },
+  {
+   "table": "openml_forex_audcad_day_high",
+   "rows": 1834,
+   "tokens": 135668,
+   "tokens_per_row": 73.97382769901854,
+   "cols": [
+    "Bid_Open",
+    "Bid_High",
+    "Bid_Low",
+    "Bid_Close",
+    "Bid_Volume",
+    "Ask_Open",
+    "Ask_High",
+    "Ask_Low",
+    "Ask_Close",
+    "Ask_Volume",
+    "Class"
+   ]
+  },
+  {
+   "table": "openml_forex_audchf_hour_high",
+   "rows": 43825,
+   "tokens": 3242286,
+   "tokens_per_row": 73.98256702795209,
+   "cols": [
+    "Bid_Open",
+    "Bid_High",
+    "Bid_Low",
+    "Bid_Close",
+    "Bid_Volume",
+    "Ask_Open",
+    "Ask_High",
+    "Ask_Low",
+    "Ask_Close",
+    "Ask_Volume",
+    "Class"
+   ]
+  },
+  {
+   "table": "openml_give_me_some_credit",
+   "rows": 50000,
+   "tokens": 7900000,
+   "tokens_per_row": 158.0,
+   "cols": [
+    "zlogz",
+    "c1_b0_mmdt",
+    "c1_b1_mmdt",
+    "c1_b2_mmdt",
+    "c2_b1_mmdt",
+    "c2_b2_mmdt",
+    "d2_b1_mmdt",
+    "d2_b2_mmdt",
+    "d2_a1_b1_mmdt",
+    "d2_a1_b2_mmdt",
+    "m2_b1_mmdt",
+    "m2_b2_mmdt",
+    "n2_b1_mmdt",
+    "n2_b2_mmdt",
+    "mass_mmdt",
+    "multiplicity",
+    "class"
+   ]
+  },
+  {
+   "table": "openml_heloc",
+   "rows": 3333,
+   "tokens": 391715,
+   "tokens_per_row": 117.52625262526253,
+   "cols": [
+    "State",
+    "Account_Length",
+    "Area_Code",
+    "Intl_Plan",
+    "VMail_Plan",
+    "VMail_Message",
+    "Day_Mins",
+    "Day_Calls",
+    "Day_Charge",
+    "Eve_Mins",
+    "Eve_Calls",
+    "Eve_Charge",
+    "Night_Mins",
+    "Night_Calls",
+    "Night_Charge",
+    "Intl_Mins",
+    "Intl_Calls",
+    "Intl_Charge",
+    "CustServ_Calls",
+    "Churn"
+   ]
+  },
+  {
+   "table": "openml_insurance_charges",
+   "rows": 23548,
+   "tokens": 1386009,
+   "tokens_per_row": 58.85888398165449,
+   "cols": [
+    "Upper_Age",
+    "Lower_Age",
+    "Reco_Policy_Premium",
+    "City_Code",
+    "Accomodation_Type",
+    "Reco_Insurance_Type",
+    "Is_Spouse",
+    "Health_Indicator",
+    "Holding_Policy_Duration",
+    "Holding_Policy_Type",
+    "class"
+   ]
+  },
+  {
+   "table": "anchor_paysim",
+   "rows": 400000,
+   "tokens": 18333827,
+   "tokens_per_row": 45.8345675,
+   "cols": [
+    "type",
+    "amount",
+    "oldbalanceOrg",
+    "newbalanceOrig",
+    "oldbalanceDest",
+    "newbalanceDest",
+    "isFraud",
+    "isFlaggedFraud",
+    "seconds since previous"
+   ]
+  }
+ ],
+ "skipped": [
+  [
+   "hf_rajgauribhilare_nigerian_banking_retail_transactions",
+   "skip: duplicate schema"
+  ],
+  [
+   "hf_scikit_learn_credit_card_clients",
+   "skip: duplicate schema"
+  ],
+  [
+   "openml_credit_card_churn",
+   "skip: duplicate schema"
+  ],
+  [
+   "openml_credit_risk_evaluation",
+   "skip: duplicate schema"
+  ],
+  [
+   "openml_financial_distress",
+   "skip: duplicate schema"
+  ],
+  [
+   "openml_forex_audjpy_hour_high",
+   "skip: duplicate schema"
+  ],
+  [
+   "openml_forex_cadchf_hour_high",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_chfjpy_day_close",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_eurcad_day_close",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_eurcad_day_high",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_eurcad_hour_high",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_eurchf_minute_close",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_eurhkd_minute_high",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_eurhuf_hour_high",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_eurjpy_day_high",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_eurnzd_day_high",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_eurpln_minute_high",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_eurusd_day_high",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_eurusd_minute_close",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41729",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41730",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41731",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41732",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41733",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41734",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41735",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41736",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41737",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41738",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41739",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41740",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41741",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41742",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41743",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41744",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41745",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41746",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41747",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41748",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41749",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41750",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41751",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41752",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41753",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41754",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41755",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41756",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41757",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41758",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41759",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41760",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41761",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41762",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41763",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41764",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41765",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41766",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41767",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41768",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41769",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41770",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41771",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41772",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41773",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41774",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41775",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41776",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41777",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41778",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41779",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41780",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41781",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41782",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41783",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41784",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41785",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41786",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_stream_41787",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_usddkk_day_high",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_usdjpy_day_close",
+   "skip: forex cap"
+  ],
+  [
+   "openml_forex_usdjpy_minute_high",
+   "skip: forex cap"
+  ],
+  [
+   "openml_loan_defaulter",
+   "skip: duplicate schema"
+  ],
+  [
+   "openml_taiwan_credit",
+   "skip: duplicate schema"
+  ]
+ ],
+ "tokenizer": {
+  "fmt": "open",
+  "num_bins": 16,
+  "magnitude": true,
+  "quantile": true,
+  "hash_buckets": 2048,
+  "field_hash_buckets": 256,
+  "max_value_words": 3,
+  "min_value_word_count": 50,
+  "max_value_vocab": 8000,
+  "max_cat_unique": 32,
+  "exp_min": -6,
+  "exp_max": 12
+ },
+ "vocab": 5059
+}

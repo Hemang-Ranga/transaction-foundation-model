@@ -1,0 +1,3 @@
+params=26,558,976 vocab=2448 tables=1
+saved runs/models/ieee_open_rand/model.pt
+EXIT=0

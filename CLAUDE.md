@@ -1,31 +1,32 @@
 # CLAUDE.md — Project Context for Claude Code
 
-This repository contains **Hemang Ranga's M.Tech Thesis** building on NVIDIA's Transaction Foundation Model (TFM) toward a **schema-agnostic Native Tabular Foundation Model** using variable-length delimited bipartite serialization (`<BOS> <FIELD_1> VALUE_1 <EOF> ... <EOT>`).
+This repository contains **Hemang Ranga's M.Tech Thesis** building on NVIDIA's Transaction Foundation Model (TFM) toward a **schema-agnostic Native Tabular Foundation Model** using variable-length delimited serialization (`<BOS> <FIELD_1> VALUE_1 <EOF> ... <EOT>`).
 
 ## First Files to Read
-1. **`AGENT_HANDOFF.md`** — Complete thesis story, recovered server inventory, detailed code audit of `master_pipeline.py` / `03_delimited_tokenizer.py`, and prioritized roadmap for improvements on a new GPU server.
-2. **`experiments/EXPERIMENT_LOG.md`** — Complete log of Experiments 0–5, including recovered H200 metrics and audit caveats.
-3. **`THESIS_BASELINE_ANALYSIS.md`** — Architectural breakdown, literature review, research directions, and Section 9 status.
+1. **`THESIS_STAGE2_REPORT.md`** — Stage-2 research report: V1 audit (Exp-5 retracted), V2 method, controlled experiments on real IEEE-CIS, roadmap.
+2. **`experiments/EXPERIMENT_LOG.md`** — Experiments 0–8+ (Exp-5 retracted; Exp-6 = audit).
+3. **`runs/RESULTS.md`** — auto-generated tables from `runs/results/*.json` (`python -m tfm2.report`).
+4. `AGENT_HANDOFF.md`, `THESIS_BASELINE_ANALYSIS.md` — Stage-1 / V1 history (pre-Stage-2; partially superseded).
 
-## Current Repository Status (Recovered & Consolidated, Dec 2026)
-All scripts, harvested datasets, and trained weights from the previous H200 server (`gilhost1`) have been **recovered and merged** into this repository:
-- **Code in git**: `experiments/01_prototype.py` .. `04_multischema_smoke_test.py`, `scripts/harvest_datasets.py`, `scripts/inspect_environment.py`, `scripts/master_pipeline.py`, baseline notebooks (`01_*`–`05_*`), `src/`.
-- **Data & Models locally present (git-ignored via `.gitignore`)**:
-  - `data_harvested/` (~179 MB: 105 Parquet tables + `manifest.json`)
-  - `data_ieee/` (~71 MB: `temporal_split/train.parquet` & `test.parquet`)
-  - `models/tabular_foundation_model.pt` (~13.1 MB, `3,269,206` params, `vocab_size=2134`, `d_model=256`, `max_seq_len=256`)
-  - `models/decoder-foundation-model/` (~58 MB baseline NVIDIA safetensors checkpoint)
+## Current Status (Stage 2, Dec 2026)
+- **V2 code = `tfm2/`** (V1 code in `experiments/`, `scripts/` kept unchanged for the record):
+  `ieee.py` (raw IEEE-CIS → `data_ieee/v2/{mapped,native}.parquet`, Stage-1 split), `tokenizer.py` (formats `fused`/`delimited`/`open`),
+  `data.py` (tokenised datasets, customer-ordered streams, corpus builder), `model.py` (Llama-style 26.6M decoder),
+  `pretrain.py` (per-token-class loss), `embed.py` (history-conditioned embeddings + per-token surprisal), `downstream.py` (fixed XGBoost protocol, 3 seeds, bootstrap CI),
+  `finetune.py`, `heldout.py`, `label_eff.py`, `diag_emb.py`, `uid_probe.py`, `audit_v1.py`, `report.py`, `test_tokenizer.py`, queue scripts `queue*.sh`, `run_eval.sh`.
+- **Data (git-ignored)**: raw IEEE-CIS in `data_ieee/raw/` (public HF mirror `aliceczr/ieee-fraud-detection`), PaySim in `data_anchor/paysim/`, `data_harvested/` corpus. `data_ieee/temporal_split/` is the **ULB table produced by V1's fallback — not IEEE-CIS; do not use it**.
+- **Artefacts**: `runs/data`, `runs/models`, `runs/emb` git-ignored; `runs/results/*.json`, `runs/logs/*.log`, `runs/RESULTS.md`, `runs/figures/` tracked.
+- **Server**: `gilhost1` (shared!). Work only inside `~/TFM`; env via `source ~/TFM/tfmenv.sh` (venv `~/TFM/venv`, all caches in `~/TFM/.cache`, HTTP proxy `192.168.60.53:3128`); GPU via `CUDA_VISIBLE_DEVICES` (GPU 7 was the free one); jobs in tmux session `tfm` via `~/TFM/job.sh NAME "cmd"`.
 
-## Critical Audit Findings: What Must Be Fixed Before Scaling Up
-Inspecting the recovered `scripts/master_pipeline.py` and `experiments/03_delimited_tokenizer.py` revealed **five concrete issues** you should fix first on the new GPU server:
-1. **Unseen-Field Zero-Shot Bug in `DelimitedTabularTokenizer.encode_row()`**: `encode_row` iterates over `self.schema.items()` (training columns) rather than `row`'s keys, and `fit_schema` stores unprefixed lowercase keys while overwriting collisions. Unseen or differently-cased IEEE-CIS columns (e.g., `'Amount'`, `'Merchant Name'`, `'MCC'`) are silently skipped instead of encoded with `<FIELD_UNK>` + numeric/value fallback!
-2. **Tokenizer Not Saved With Checkpoint**: `models/tabular_foundation_model.pt` saves only `model.state_dict()`, without the fitted `DelimitedTabularTokenizer` vocabulary/bin edges. Always save tokenizer config/vocab alongside weights.
-3. **Corpus Skew & Missing Anchors**: In `data_harvested/manifest.json`, **78 of 105 tables are OpenML Forex bar streams**, while `anchor_paysim.parquet` and `anchor_tabformer.parquet` failed silently in `try/except` and are missing. Also, pretraining only sampled `200` rows per table (`21,000` rows = `2,625` sequences) and randomly shuffled rows, destroying per-user transaction history.
-4. **Raw Baseline Sanity (`0.4931` ROC-AUC)**: In `master_pipeline.py`, `evaluate_downstream_xgboost` subsampled `10k/5k` rows, includes a silent fallback (`y_test[:3%] = 1` if `<2` classes), and produced a near-random `0.4931` raw ROC-AUC. Audit `data_ieee/temporal_split/*.parquet` and align evaluation with `01_ieee_dataset_baseline.py` first.
-5. **Hardcoded GPU Index**: `experiments/03_*`, `04_*`, `scripts/harvest_datasets.py`, `inspect_environment.py`, and `master_pipeline.py` hardcode `os.environ["CUDA_VISIBLE_DEVICES"] = "5"`. Replace with CLI arg / env-var fallback on any new server.
+## Key Stage-2 Findings (details in the report)
+1. V1 Exp-5 metrics were computed on the wrong table (ULB credit-card, not IEEE-CIS) with all-zero labels replaced by fabricated positives, and that table was in the pretraining corpus → retracted.
+2. Mapping IEEE-CIS to the 12-field TabFormer schema costs −62% AP (raw XGBoost 0.534 native vs 0.202 mapped).
+3. Entity key matters: history features with `uid2 = card1+addr1+(day−D1)` lift mapped AP 0.198 → 0.230; Stage-1 key gives nothing.
+4. In-domain pretraining beats a random-init control as frozen embeddings, formats are statistically tied when epoch-matched, but frozen embeddings + XGBoost never beat raw features under a fixed protocol.
 
 ## Non-Negotiable Technical & Scientific Rules
 1. **Standard Causal Attention Only** during next-token prediction (no intra-transaction bidirectional masking with CLM).
 2. **Explicit Delimited Pairing**: `<BOS> <FIELD_i> VALUE_i <EOF> ... <EOT>`; omit missing fields rather than injecting padding tokens.
-3. **Strict Benchmark Isolation**: Keep IEEE-CIS excluded from multi-table pretraining for zero-shot transfer; preserve chronological temporal splits.
+3. **Strict Benchmark Isolation**: Keep IEEE-CIS excluded from multi-table pretraining for zero-shot transfer; preserve chronological temporal splits; pretrain only on train-period rows.
 4. **Never Delete Existing Files Without Asking**: Preserve baseline notebooks and scripts; put improved versions in cleanly named new modules or clearly tracked updates.
+5. **Fixed evaluation protocol**: compare feature sets with the same XGBoost settings, 3 seeds, val early stopping; always include the raw baseline and the random-init control.

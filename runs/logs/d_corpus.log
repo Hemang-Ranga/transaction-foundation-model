@@ -1,0 +1,53 @@
+/data1/users/usr1-gstd/TFM/transaction-foundation-model/tfm2/data.py:117: UserWarning: Could not infer format, so each element will be parsed individually, falling back to `dateutil`. To ensure parsing is consistent and as-expected, please specify a format.
+  ts = pd.to_numeric(df[tcol], errors="coerce") if name == "anchor_paysim" else pd.to_datetime(df[tcol], errors="coerce").astype("int64") // 10**9
+hf_13nishit_loanapprovalprediction                 rows=    614 tok/row=53.3
+hf_bhinnekaai_tsb_fraud_tabular                    rows=  50000 tok/row=43.5
+hf_dazzle_nu_cis435_creditcardfrauddetection       rows=  50000 tok/row=112.1
+hf_electricsheepafrica_africa_mauritius_internet_b rows=    224 tok/row=106.0
+hf_electricsheepafrica_nigerian_banking_card_trans rows=  50000 tok/row=68.3
+hf_electricsheepafrica_nigerian_banking_retail_tra rows=  50000 tok/row=63.1
+hf_imodels_credit_card                             rows=  24000 tok/row=185.5
+hf_jbrazzy_credit_card                             rows=  30000 tok/row=148.5
+hf_jeffrey_verdiere_creditcard                     rows=  50000 tok/row=226.0
+openml_bank_churn                                  rows=  16714 tok/row=93.8
+openml_bank_marketing                              rows=  45211 tok/row=85.4
+openml_bank_marketing_v2                           rows=  10578 tok/row=47.7
+openml_credit_approval                             rows=    690 tok/row=77.0
+openml_credit_card_fraud                           rows=  50000 tok/row=220.0
+openml_credit_g                                    rows=   1000 tok/row=85.7
+openml_credit_score                                rows=   2000 tok/row=90.9
+openml_default_of_credit_card_clients              rows=  30000 tok/row=134.5
+openml_forex_audcad_day_high                       rows=   1834 tok/row=74.0
+openml_forex_audchf_hour_high                      rows=  43825 tok/row=74.0
+openml_give_me_some_credit                         rows=  50000 tok/row=158.0
+openml_heloc                                       rows=   3333 tok/row=117.5
+openml_insurance_charges                           rows=  23548 tok/row=58.9
+anchor_paysim                                      rows= 400000 tok/row=45.8
+tables 23 vocab 5059 tokens 87287903
+{
+ "table": "ieee",
+ "rows": 590540,
+ "tokens": 33806889,
+ "tokens_per_row": 57.247415924408166,
+ "cols": [
+  "Year",
+  "Month",
+  "Day",
+  "Hour",
+  "Time",
+  "Amount",
+  "Use Chip",
+  "Merchant Name",
+  "Merchant City",
+  "Merchant State",
+  "Zip",
+  "MCC",
+  "seconds since previous"
+ ],
+ "view": "mapped",
+ "fmt": "open",
+ "dt": true,
+ "vocab": 5059,
+ "train_rows": 472006
+}
+EXIT=0

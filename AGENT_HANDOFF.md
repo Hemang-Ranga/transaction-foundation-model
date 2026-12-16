@@ -9,6 +9,12 @@
 
 ---
 
+> [!IMPORTANT]
+> **Stage-2 update (16 Dec 2026) — read `THESIS_STAGE2_REPORT.md` first.** The V1 Experiment-5 result described below
+> has been **retracted** (evaluation table was the ULB credit-card table, not IEEE-CIS; all labels were zero and
+> replaced by fabricated positives; the table was also in the pretraining corpus). All issues listed in Section 4 are
+> addressed by the new `tfm2/` pipeline, evaluated on raw IEEE-CIS. This file is kept as the Stage-1/V1 record.
+
 ## 0. Current Status: Recovered from Server Backup & Ready for V2 Improvements
 
 > [!NOTE]

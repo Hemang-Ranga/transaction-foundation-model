@@ -1,0 +1,6 @@
+params=26,558,976 vocab=2448 tables=1
+{"step": 1, "loss": 7.9874, "loss_eof": 8.2504, "loss_eot": 8.153, "loss_field": 7.9096, "loss_value": 7.8964, "lr": 2.999999583626085e-06, "tok_per_s": 82722}
+{"step": 250, "loss": 0.3668, "loss_eof": 0.0013, "loss_eot": 0.0011, "loss_field": 0.0117, "loss_value": 0.8252, "lr": 0.0003732445461323172, "tok_per_s": 681890}
+{"step": 500, "loss": 0.3267, "loss_eof": 0.0016, "loss_eot": 0.0002, "loss_field": 0.0062, "loss_value": 0.7381, "lr": 0.0005794474737780474, "tok_per_s": 691785}
+{"step": 750, "loss": 0.3216, "loss_eof": 0.0004, "loss_eot": 0.0, "loss_field": 0.0051, "loss_value": 0.7295, "lr": 0.0005544967953216872, "tok_per_s": 695164}
+{"step": 1000, "loss": 0.3138, "loss_eof": 0.0001, "loss_eot": 0.0001, "loss_field": 0.0053, "loss_value": 0.7094, "lr": 0.0005209188309203678, "tok_per_s": 696845}

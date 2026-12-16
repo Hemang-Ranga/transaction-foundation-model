@@ -1,0 +1,21 @@
+{
+ "args": {
+  "data": "runs/data/ieee_native_open_dt",
+  "out": "runs/models/native_open_dt_rand",
+  "init": null,
+  "steps": 0,
+  "batch": 64,
+  "max_len": 1024,
+  "lr": 0.0006,
+  "alpha": 0.5,
+  "d_model": 512,
+  "layers": 8,
+  "heads": 8,
+  "ffn": 1376,
+  "log_every": 250,
+  "seed": 0
+ },
+ "params": 26648576,
+ "log": [],
+ "minutes": 0.0007670402526855468
+}

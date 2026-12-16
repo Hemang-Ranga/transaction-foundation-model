@@ -1,0 +1,20 @@
+params=26,558,976 vocab=2448 tables=1
+{"step": 1, "loss": 7.7934, "loss_eof": 7.3156, "loss_eot": 8.4334, "loss_field": 8.009, "loss_value": 7.8661, "lr": 2.999999583626085e-06, "tok_per_s": 87244}
+{"step": 250, "loss": 0.4386, "loss_eof": 0.0018, "loss_eot": 0.0524, "loss_field": 0.2097, "loss_value": 0.85, "lr": 0.0003732445461323172, "tok_per_s": 683150}
+{"step": 500, "loss": 0.3233, "loss_eof": 0.0006, "loss_eot": 0.0001, "loss_field": 0.0059, "loss_value": 0.7319, "lr": 0.0005794474737780474, "tok_per_s": 692307}
+{"step": 750, "loss": 0.2979, "loss_eof": 0.0, "loss_eot": 0.0, "loss_field": 0.0044, "loss_value": 0.6749, "lr": 0.0005544967953216872, "tok_per_s": 695380}
+{"step": 1000, "loss": 0.2919, "loss_eof": 0.0, "loss_eot": 0.0, "loss_field": 0.0044, "loss_value": 0.6628, "lr": 0.0005209188309203678, "tok_per_s": 429495}
+{"step": 1250, "loss": 0.2992, "loss_eof": 0.0001, "loss_eot": 0.0, "loss_field": 0.0046, "loss_value": 0.6779, "lr": 0.0004800039629152926, "tok_per_s": 319795}
+{"step": 1500, "loss": 0.2865, "loss_eof": 0.0002, "loss_eot": 0.0, "loss_field": 0.0043, "loss_value": 0.6519, "lr": 0.00043332452673857416, "tok_per_s": 273273}
+{"step": 1750, "loss": 0.2947, "loss_eof": 0.0004, "loss_eot": 0.0, "loss_field": 0.0035, "loss_value": 0.6667, "lr": 0.00038267438694435465, "tok_per_s": 247556}
+{"step": 2000, "loss": 0.2951, "loss_eof": 0.0001, "loss_eot": 0.0, "loss_field": 0.0049, "loss_value": 0.6688, "lr": 0.00033, "tok_per_s": 231124}
+{"step": 2250, "loss": 0.2962, "loss_eof": 0.0002, "loss_eot": 0.0, "loss_field": 0.0052, "loss_value": 0.6708, "lr": 0.00027732561305564534, "tok_per_s": 213638}
+{"step": 2500, "loss": 0.2828, "loss_eof": 0.0004, "loss_eot": 0.0, "loss_field": 0.0039, "loss_value": 0.6406, "lr": 0.00022667547326142576, "tok_per_s": 201421}
+{"step": 2750, "loss": 0.2831, "loss_eof": 0.0, "loss_eot": 0.0, "loss_field": 0.005, "loss_value": 0.639, "lr": 0.00017999603708470746, "tok_per_s": 192067}
+{"step": 3000, "loss": 0.282, "loss_eof": 0.0, "loss_eot": 0.0, "loss_field": 0.0042, "loss_value": 0.6369, "lr": 0.00013908116907963218, "tok_per_s": 184903}
+{"step": 3250, "loss": 0.2743, "loss_eof": 0.0003, "loss_eot": 0.0, "loss_field": 0.0034, "loss_value": 0.6239, "lr": 0.00010550320467831275, "tok_per_s": 179213}
+{"step": 3500, "loss": 0.2691, "loss_eof": 0.0005, "loss_eot": 0.0, "loss_field": 0.0036, "loss_value": 0.6108, "lr": 8.055252622195258e-05, "tok_per_s": 174607}
+{"step": 3750, "loss": 0.2711, "loss_eof": 0.0003, "loss_eot": 0.0, "loss_field": 0.0045, "loss_value": 0.6127, "lr": 6.518797429112778e-05, "tok_per_s": 170805}
+{"step": 4000, "loss": 0.2741, "loss_eof": 0.0003, "loss_eot": 0.0, "loss_field": 0.0039, "loss_value": 0.6178, "lr": 5.9999999999999995e-05, "tok_per_s": 169534}
+saved runs/models/ieee_open/model.pt
+EXIT=0

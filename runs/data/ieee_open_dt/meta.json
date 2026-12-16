@@ -1,0 +1,44 @@
+{
+ "tables": [
+  {
+   "table": "ieee",
+   "rows": 590540,
+   "tokens": 33806889,
+   "tokens_per_row": 57.247415924408166,
+   "cols": [
+    "Year",
+    "Month",
+    "Day",
+    "Hour",
+    "Time",
+    "Amount",
+    "Use Chip",
+    "Merchant Name",
+    "Merchant City",
+    "Merchant State",
+    "Zip",
+    "MCC",
+    "seconds since previous"
+   ],
+   "view": "mapped",
+   "fmt": "open",
+   "dt": true,
+   "vocab": 2451,
+   "train_rows": 472006
+  }
+ ],
+ "tokenizer": {
+  "fmt": "open",
+  "num_bins": 16,
+  "magnitude": true,
+  "quantile": true,
+  "hash_buckets": 2048,
+  "field_hash_buckets": 256,
+  "max_value_words": 3,
+  "min_value_word_count": 50,
+  "max_value_vocab": 8000,
+  "max_cat_unique": 32,
+  "exp_min": -6,
+  "exp_max": 12
+ }
+}

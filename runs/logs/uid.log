@@ -1,0 +1,7 @@
+mapped {'uid1_entities': 94850, 'uid2_entities': 217850, 'uid1_tx_per_entity': 6.226041117554033, 'uid2_tx_per_entity': 2.7107642873536837}
+raw+hist_uid1                d=  22  AP 0.1980±0.0027  AUC 0.8046±0.0022
+raw+hist_uid2                d=  22  AP 0.2302±0.0030  AUC 0.8352±0.0019
+native {'uid1_entities': 94850, 'uid2_entities': 217850, 'uid1_tx_per_entity': 6.226041117554033, 'uid2_tx_per_entity': 2.7107642873536837}
+raw+hist_uid1                d=  55  AP 0.5348±0.0031  AUC 0.9140±0.0017
+raw+hist_uid2                d=  55  AP 0.5343±0.0018  AUC 0.9138±0.0003
+EXIT=0
