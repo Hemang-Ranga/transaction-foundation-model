@@ -67,7 +67,10 @@
 
 ---
 
-## Experiment 5: 105-Table Foundation Pretraining & Zero-Shot IEEE-CIS Evaluation (Recovered in Repo — Audit Required)
+## Experiment 5: 105-Table Foundation Pretraining & Zero-Shot IEEE-CIS Evaluation (Recovered in Repo — **RETRACTED**, see Experiment 6)
+
+> **Retraction (16 Dec 2026).** The metrics below were computed on the ULB credit-card table (not IEEE-CIS), whose labels were all zero and replaced by fabricated positives (`y[:3%] = 1`), and that table was also part of the pretraining corpus. They carry no information about the model. Kept for the record only.
+
 **Components**: `scripts/master_pipeline.py`, `data_harvested/` (`105` Parquet tables + `manifest.json`), `models/tabular_foundation_model.pt` (`3,269,206` params).
 **Server**: `gilhost1` (NVIDIA H200, `CUDA_VISIBLE_DEVICES=5`, `torch.bfloat16`).
 **Corpus Composition (Verified from `data_harvested/manifest.json`)**:
@@ -87,3 +90,40 @@
 3. **Checkpoint Missing Tokenizer**: `tabular_foundation_model.pt` stores only `state_dict`, not the fitted tokenizer vocabulary/bins.
 4. **Raw Baseline Anomaly (`0.4931` ROC-AUC)**: Subsampling `10k/5k` rows with default shallow XGBoost (and silent fallback label logic on lines 511–514) produced a near-random raw baseline. Audit `data_ieee/temporal_split/` and align with `01_ieee_dataset_baseline.py` first.
 5. **Pretraining Overfitting / Skew**: Sampling only `200` shuffled rows/table (~74% forex bars) repeated ~244 epochs loses sequential transaction context. Next run should balance domain tables, preserve user sequences, add subword/semantic field representations, and scale model capacity (`29M–100M+`) and `max_seq_len` (`512–2048`).
+
+---
+
+## Experiment 6: Audit of Experiment 5 (Stage 2, `tfm2/audit_v1.py`)
+**Date**: 16 Dec 2026 · **Server**: `gilhost1` (H200, GPU 7), venv `~/TFM/venv`.
+**Question**: Are the Exp-5 numbers valid evidence of zero-shot transfer to IEEE-CIS?
+**Method**: Inspect `data_ieee/temporal_split/*.parquet`; re-load OpenML-1597 to check the label dtype; refit the V1 tokenizer exactly as `master_pipeline.py` and encode (a) the Exp-5 evaluation table and (b) real IEEE-CIS.
+**Results** (`runs/results/audit_v1.json`):
+- Evaluation parquet = ULB credit-card table (`V1..V28, Amount, is_fraud`; 227,845 / 56,962 rows), produced by the OpenML-1597 fallback. Not IEEE-CIS.
+- `is_fraud` is 0 for every row: OpenML returns categorical `'0'/'1'`, so `(y == 1)` kept 0 of 492 frauds. The evaluation fallback then set the first 3% of sampled rows to 1 → labels are random.
+- Refit V1 vocabulary = 2,134 tokens (matches checkpoint). V1 encodes 29/29 columns of the evaluation table (it was in the pretraining corpus twice → contamination) but only 2/12 columns of real IEEE-CIS (unseen-field bug).
+**Conclusion**: Exp-5 is retracted. Exp-3/4 boundary accuracies are trivially 100% because every V1 value is a single token (`<EOF>` is position-determined).
+**Next**: Rebuild on raw IEEE-CIS with a leakage-free protocol (Experiment 7+).
+
+---
+
+## Experiment 7: Real IEEE-CIS benchmark + raw baselines (Stage 2, `tfm2/ieee.py`, `tfm2/downstream.py`)
+**Data**: raw Kaggle IEEE-CIS (`train_transaction` ⋈ `train_identity`, 590,540 rows) from the public HF mirror `aliceczr/ieee-fraud-detection`; chronological split identical to Stage 1 (472,006 / 56,949 / 61,585; fraud 3.51 / 3.15 / 3.70%). Views: `mapped` (Stage-1 12-field schema) and `native` (45 original columns).
+**Protocol**: XGBoost hist, lr 0.05, depth 8, subsample/colsample 0.8, mcw 5, ≤3000 rounds, ES(100) on val AUPRC, seeds 0/1/2, bootstrap CI. (First pass ran XGBoost on GPU; all numbers in the report were re-run on CPU (32 threads) with the identical protocol.)
+**Results**: see `THESIS_STAGE2_REPORT.md` §5.1 — mapped raw AP ≈ 0.20, native raw AP ≈ 0.54: the fixed-schema mapping discards most fraud signal.
+
+---
+
+## Experiment 8: Controlled serialisation comparison (fused vs delimited vs open), in-domain IEEE-CIS
+**Model**: Llama-style decoder (RMSNorm/RoPE/SwiGLU, causal SDPA), d=512, 8 layers, 26.6M params; 4,000 steps × 64 × 1,024 tokens, lr 6e-4 cosine; pretraining on train-period transactions only; windows = customer histories ordered by time.
+**Held-out per-class loss (val-period windows; nats/token)**:
+
+| model | train value | val value | val field | val `<EOF>` | val `<EOT>` |
+|---|---|---|---|---|---|
+| open | 0.606 | 0.686 | 0.007 | 0.0003 | 0.0019 |
+| open + velocity field | 0.568 | 0.632 | 0.007 | 0.0003 | 0.0275 |
+| delimited (V1 grammar) | 0.827 | 1.136 | 0.013 | 0.0000 | 0.0019 |
+| fused, 4k steps (~46 epochs) | 0.069 | 0.660 | — | — | — |
+| fused, 1k steps (~11 epochs, epoch-matched to open) | 0.951 | 1.031 | — | — | — |
+
+**Observation**: field and delimiter tokens are learned to ≈0 nats — all information is in value tokens, so total loss is not a meaningful metric across grammars. Fused at equal steps memorises its 5.7M-token stream (train/val ratio ≈ 10×).
+**Downstream**: see `THESIS_STAGE2_REPORT.md` §5.2–5.5.

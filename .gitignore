@@ -15,3 +15,10 @@ models/
 .ipynb_checkpoints/
 *.log
 cufile.log
+
+# Stage-2 (tfm2) artefacts: large data / checkpoints / embeddings stay local; results + logs are tracked
+data_anchor/
+runs/data/
+runs/models/
+runs/emb/
+!runs/logs/*.log
