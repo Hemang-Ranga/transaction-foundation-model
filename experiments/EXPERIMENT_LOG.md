@@ -144,3 +144,6 @@ Pretrained open+velocity: val AP 0.171, test AP 0.134, AUC 0.775; random init: 0
 
 ## Experiment 13: Multi-table corpus transfer (`corpus_open_dt`, `zs_scratch_1k`, `zs_cont_1k`)
 Corpus: 23 de-duplicated tables (Forex capped at 3) + 400k PaySim; 87.3M tokens; 8k steps, 27.9M params. Zero-shot on IEEE: val value loss 9.71 (fails), frozen features at random level. 1k in-domain steps: corpus-init val value loss **0.643** vs scratch 0.718 (4k-step in-domain model: 0.632) — ≈4× compute efficiency in LM loss; frozen downstream features not better than scratch (emb AP 0.107–0.122 vs 0.139–0.141).
+
+## Experiment 14: Pretraining-seed replicate (`ieee_open_s1`, `ieee_fused_1k_s1`)
+Emb-only AP seed 0 / seed 1: open `<EOT>` 0.137 / 0.150, `mean` 0.135 / 0.121; fused-1k last-token 0.127 / 0.104, `mean` 0.135 / 0.118. Pretraining-seed variance (±0.01–0.02) exceeds XGBoost-seed variance; open `<EOT>` > fused last-token on both seeds.

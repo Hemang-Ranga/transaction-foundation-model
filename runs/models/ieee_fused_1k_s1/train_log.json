@@ -1,0 +1,57 @@
+{
+ "args": {
+  "data": "runs/data/ieee_fused",
+  "out": "runs/models/ieee_fused_1k_s1",
+  "init": null,
+  "steps": 1000,
+  "batch": 64,
+  "max_len": 1024,
+  "lr": 0.0006,
+  "alpha": 0.5,
+  "d_model": 512,
+  "layers": 8,
+  "heads": 8,
+  "ffn": 1376,
+  "log_every": 250,
+  "seed": 1
+ },
+ "params": 26160640,
+ "log": [
+  {
+   "step": 1,
+   "loss": 7.5724,
+   "loss_value": 7.5724,
+   "lr": 1.1999973352090034e-05,
+   "tok_per_s": 85052
+  },
+  {
+   "step": 250,
+   "loss": 1.0898,
+   "loss_value": 1.0898,
+   "lr": 0.0005209188309203678,
+   "tok_per_s": 681502
+  },
+  {
+   "step": 500,
+   "loss": 1.021,
+   "loss_value": 1.021,
+   "lr": 0.00033,
+   "tok_per_s": 691351
+  },
+  {
+   "step": 750,
+   "loss": 1.0042,
+   "loss_value": 1.0042,
+   "lr": 0.00013908116907963218,
+   "tok_per_s": 694704
+  },
+  {
+   "step": 1000,
+   "loss": 0.9616,
+   "loss_value": 0.9616,
+   "lr": 5.9999999999999995e-05,
+   "tok_per_s": 696463
+  }
+ ],
+ "minutes": 1.5675387501716613
+}

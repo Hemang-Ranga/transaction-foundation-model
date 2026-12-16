@@ -126,7 +126,7 @@ tokenizer (fixes A7).
   Customer proxy as in Stage 1 (`card1–5, addr1–2, P_emaildomain`).
   Two views: **mapped** (the 12-field TabFormer schema used in Stage 1) and **native** (45 original IEEE-CIS
   columns: amount, product, card1–6, addr, dist1, e-mail domains, C1–C14, D1–D4/D10/D11/D15, M1–M9, device).
-* **Downstream protocol (identical for every feature set).** XGBoost-hist on GPU, lr 0.05, depth 8,
+* **Downstream protocol (identical for every feature set).** XGBoost-hist (CPU, 32 threads), lr 0.05, depth 8,
   subsample/colsample 0.8, min_child_weight 5, ≤3,000 rounds, early stopping (100) on *validation* AUPRC;
   3 seeds; we report test AP (primary, mean ± s.d.), ROC-AUC, and a 1,000× bootstrap 95% CI of the
   seed-ensemble AP. Embeddings are reduced to 64-d with PCA fitted on train rows (Stage-1 protocol).
@@ -176,12 +176,25 @@ PCA-64 embeddings). Raw-feature reference: **AP 0.2017 ± 0.0013**.
 | delimited (V1 grammar, fixed) | 36.2 | 0.827 / 1.136 | 0.1392 ± .0035 | 0.1052 ± .0035 | 0.1271 ± .0028 | 0.1742 |
 | **open** (proposed) | 50.5 | 0.606 / 0.686 | 0.1369 ± .0025 | 0.1348 ± .0048 | **0.1404** ± .0004 | **0.1836** |
 
+Pretraining-seed replicate (seed 1, same data/protocol) for the two key models — emb-only AP:
+
+| Model | `eot` (fused: last token) seed 0 / 1 / **mean** | `mean` seed 0 / 1 / **mean** | `prev` seed 0 / 1 / **mean** |
+|---|---|---|---|
+| open | 0.137 / 0.150 / **0.143** | 0.135 / 0.121 / **0.128** | 0.140 / 0.139 / **0.140** |
+| fused, 1k (epoch-matched) | 0.127 / 0.104 / **0.116** | 0.135 / 0.118 / **0.127** | 0.103 / 0.138 / **0.121** |
+
+Pretraining-seed variance (±0.01–0.02 AP) is larger than XGBoost-seed variance (±0.002–0.005), so single-seed
+format differences below ≈0.02 should not be over-read. The one difference that holds on both seeds is the
+summary token: open `<EOT>` beats fused last-token pooling on each seed (0.137 vs 0.127; 0.150 vs 0.104;
+mean +0.027 AP, +23%).
+
 Findings.
 1. **Pretraining is doing something real.** Every trained model's best embedding beats the random-initialised
    control (open `eot` AUC 0.764 vs 0.704; AP 0.137 vs 0.117, ≈+17% relative). The control is essential: random
    causal features of the same tokens already reach AP 0.12 because they re-encode the raw fields.
-2. **Formats are statistically tied as representations when compute is epoch-matched** (best emb-only AP:
-   open 0.140, delimited 0.139, fused-1k 0.135; seed-ensemble CIs overlap). The delimited formats buy
+2. **Formats are close as representations when compute is epoch-matched** (best emb-only AP, seed 0:
+   open 0.140, delimited 0.139, fused-1k 0.135; seed-ensemble CIs overlap); averaged over two pretraining seeds the
+   open grammar's best pooling is ahead (0.143 vs 0.127). The delimited formats buy
    variable length, missing-field omission and unseen-schema encoding at no loss in representation quality, but
    cost 3–4× more tokens per transaction — the price of the grammar, to be reduced in future work (§7.1).
 3. **Last-token pooling is fragile.** At equal compute the fused model sees its 5.7M-token stream 46 times,
